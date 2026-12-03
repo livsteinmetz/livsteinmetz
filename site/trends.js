@@ -15,6 +15,8 @@ const PICKS = JSON.parse(document.getElementById('picks').textContent) || {};
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const INK = '#f4f1ea', RED = '#ff7a6b';
+// The page color under the charts, which changes with the look someone rolled.
+const BG = () => getComputedStyle(document.body).backgroundColor || '#1c1c1c';
 // A thermal ramp, like a heat camera: deep green, red, coral, pink, violet, blue, cyan, pale mint.
 const THERMAL = ['#2f7a2a', '#8fd14f', '#d94a3a', '#f0806a', '#ff9ec7', '#8a3fd1', '#5147cd', '#4a97f5', '#70d7e3', '#c4f5ef'];
 const RIVER = THERMAL;
@@ -144,7 +146,7 @@ function drawRiver(s, me) {
     base = top;
   });
   const ticks = s.yearsInfo.map(({ y: yr }) => { const i = s.months.indexOf(`${yr}-01`); const at = x(Math.max(0, i)); return `<line x1="${at}" x2="${at}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".12"/><text x="${at + 6}" y="${H + 26}" font-size="16">${yr}</text>`; }).join('');
-  $('river-plate').innerHTML = `<svg viewBox="0 -56 ${W} ${H + 92}" role="img" aria-label="Top artists by month, ${s.months[0].slice(0, 4)} to ${s.months.at(-1).slice(0, 4)}"><defs>${grads}<filter id="river-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="16"/></filter><clipPath id="river-clip"><rect id="river-reveal" x="0" y="-10" width="0" height="${H + 20}"/></clipPath></defs>${ticks}<g clip-path="url(#river-clip)"><g filter="url(#river-glow)" opacity=".6" aria-hidden="true">${bands.replace(/class="band"/g, 'class="halo"')}</g>${bands}</g><line id="river-edge" y1="-10" y2="${H + 8}" stroke="${RED}" stroke-width="2"/><text id="river-label" font-size="18" font-weight="600" fill="#f4f1ea" paint-order="stroke" stroke="#1c1c1c" stroke-width="5"></text></svg>`;
+  $('river-plate').innerHTML = `<svg viewBox="0 -56 ${W} ${H + 92}" role="img" aria-label="Top artists by month, ${s.months[0].slice(0, 4)} to ${s.months.at(-1).slice(0, 4)}"><defs>${grads}<filter id="river-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="16"/></filter><clipPath id="river-clip"><rect id="river-reveal" x="0" y="-10" width="0" height="${H + 20}"/></clipPath></defs>${ticks}<g clip-path="url(#river-clip)"><g filter="url(#river-glow)" opacity=".6" aria-hidden="true">${bands.replace(/class="band"/g, 'class="halo"')}</g>${bands}</g><line id="river-edge" y1="-10" y2="${H + 8}" stroke="${RED}" stroke-width="2"/><text id="river-label" font-size="18" font-weight="600" fill="#f4f1ea" paint-order="stroke" stroke="${BG()}" stroke-width="5"></text></svg>`;
   const reveal = $('river-reveal'), edge = $('river-edge'), label = $('river-label'), groups = [...$('river-plate').querySelectorAll('.band')];
   const endOf = (yr) => { const i = s.months.lastIndexOf(s.months.filter((m) => m.startsWith(`${yr}-`)).at(-1)); return i / (N - 1); };
   const most = s.yearsInfo.reduce((a, b) => (b.hours > a.hours ? b : a));
@@ -406,7 +408,7 @@ function drawGlobe(s, me) {
     const halo = ctx.createRadialGradient(c, c, R * 0.92, c, c, R * 1.28);
     halo.addColorStop(0, 'rgba(47,122,42,.85)'); halo.addColorStop(0.45, 'rgba(47,122,42,.35)'); halo.addColorStop(1, 'rgba(47,122,42,0)');
     ctx.beginPath(); ctx.arc(c, c, R * 1.28, 0, 2 * Math.PI); ctx.fillStyle = halo; ctx.fill();
-    ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.fillStyle = '#1c1c1c'; ctx.fill();
+    ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.fillStyle = BG(); ctx.fill();
     ctx.strokeStyle = 'rgba(244,241,234,.14)'; ctx.lineWidth = dpr;
     for (let lo = -180; lo < 180; lo += 30) { ctx.beginPath(); for (let la = -90; la <= 90; la += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
     for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); for (let lo = -180; lo <= 180; lo += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }

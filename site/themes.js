@@ -73,7 +73,7 @@ matchMedia('(min-width: 701px)').addEventListener('change', (e) => { if (e.match
 
 // Ink marks belong to the wall look.
 const apply = (look) => {
-  LOOKS.forEach((l) => l && root.classList.toggle(`t-${l}`, l === look && !trends));
+  LOOKS.forEach((l) => l && root.classList.toggle(`t-${l}`, l === look));
   try { if (look) localStorage.setItem('theme', look); else localStorage.removeItem('theme'); } catch (e) { /* storage blocked, the look lasts for this page */ }
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', root.classList.contains('t-paper') ? '#f3f2ee' : root.classList.contains('t-wall') ? '#ffffff' : '#16161a');
   marks(root.classList.contains('t-wall'));
@@ -102,7 +102,6 @@ async function roll(from) {
   const others = LOOKS.filter((l) => l !== current());
   const next = others[Math.floor(Math.random() * others.length)];
   const words = 'A new look. Roll again anytime.';
-  if (trends) { apply(next); toast('A new look for the rest of the site.'); return; }
   if (still()) { apply(next); toast(words); return; }
   busy = true;
 

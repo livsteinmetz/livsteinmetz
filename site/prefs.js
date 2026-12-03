@@ -8,8 +8,8 @@
   const hc = p.contrast === undefined ? matchMedia('(prefers-contrast: more)').matches : p.contrast;
   root.classList.toggle('calm', still);
   root.classList.toggle('hc', hc);
-  // The look someone rolled with the die, kept for their next visit. Listening trends always stays dark.
+  // The look someone rolled with the die, kept for their next visit.
   let t = '';
   try { t = localStorage.getItem('theme') || ''; } catch (e) { /* storage blocked, use the default look */ }
-  if ((t === 'paper' || t === 'wall') && !location.pathname.startsWith('/listening/trends')) root.classList.add(`t-${t}`);
+  if ((t === 'paper' || t === 'wall')) root.classList.add(`t-${t}`);
 })();

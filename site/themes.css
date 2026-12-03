@@ -345,3 +345,11 @@ body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
 .t-wall .page>.mnote{margin-left:auto;margin-bottom:22px}
 @media(max-width:700px){.t-wall .sidehead .mnote{flex-basis:100%;margin:4px 0 0}.t-wall .mnote{font-size:1.2rem}}
 @media(max-width:1099px){.t-wall .about .mnote::before,.t-wall .hello .mnote::before{transform:scaleY(-1);top:6px}}
+
+/* Listening trends: paper keeps it dark like the other fun pages; wall turns it navy, its ink color, with white charts. */
+.t-wall body.fun:has(.wrapped){--bg:#16246e;--ink:#fff;--chalk:#fff;--night:#16246e;--muted:#c9cdea;--soft:#c9cdea;--panel:#24338a;--line:#4a59a8;--plate:transparent;--pink:#ffb4a3;--hi:#ffb4a3;background:#16246e;color:#fff}
+html.t-wall:has(body.fun .wrapped){background:#16246e}
+.t-wall body:has(.wrapped) .tog,.t-wall body:has(.wrapped) .masthead a{color:#fff}
+@media(max-width:640px){.t-paper body:has(.wrapped) .segments,.t-wall body:has(.wrapped) .segments{display:flex!important}}
+.t-paper body:has(.wrapped) .segments i,.t-wall body:has(.wrapped) .segments i{background:rgba(255,255,255,.28)}
+.t-paper body:has(.wrapped) .segments b,.t-wall body:has(.wrapped) .segments b{background:#fff}
