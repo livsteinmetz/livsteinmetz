@@ -1,5 +1,5 @@
-// v4 motion: the bead under the pills, the name that fills the page and then tucks into the bar,
-// the filters, the line that lights up word by word, and the die.
+// v4 motion: the bead under the pills, the name that fills the page and tucks into the bar,
+// the display toggles, cards rising in, and the die.
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = () => root.classList.contains('calm') || reduce.matches;
@@ -15,52 +15,40 @@ document.querySelectorAll('.group').forEach((g) => {
   g.addEventListener('pointerleave', () => { bead.style.opacity = 0; });
 });
 
+// Motion and high contrast, shared with v3 and remembered for the next visit.
+const save = (k, v) => { try { const p = JSON.parse(localStorage.getItem('display') || '{}'); p[k] = v; localStorage.setItem('display', JSON.stringify(p)); } catch (e) { /* storage blocked, the choice lasts for this page */ } };
+const mBtn = document.getElementById('motion'), cBtn = document.getElementById('contrast');
+const showToggles = () => {
+  const still = root.classList.contains('calm');
+  mBtn.setAttribute('aria-pressed', String(!still)); mBtn.textContent = still ? 'Motion off' : 'Motion on';
+  cBtn.setAttribute('aria-pressed', String(root.classList.contains('hc')));
+};
+mBtn.addEventListener('click', () => { root.classList.toggle('calm'); save('motion', !root.classList.contains('calm')); showToggles(); });
+cBtn.addEventListener('click', () => { root.classList.toggle('hc'); save('contrast', root.classList.contains('hc')); showToggles(); });
+showToggles();
+
 // The name is sized to the full width of the page. Once it scrolls away, a small one appears in the bar.
-const word = document.querySelector('.word'), span = word?.querySelector('span'), bar = document.querySelector('.bar');
+const word = document.querySelector('.word'), span = word.querySelector('span'), bar = document.querySelector('.bar');
 const fitWord = () => {
-  if (!word) return;
   word.style.fontSize = '100px';
-  const w = span.scrollWidth, room = word.clientWidth - parseFloat(getComputedStyle(word).paddingLeft) * 2;
-  word.style.fontSize = `${(100 * room) / w}px`;
+  const room = word.clientWidth - parseFloat(getComputedStyle(word).paddingLeft) * 2;
+  word.style.fontSize = `${(100 * room) / span.scrollWidth}px`;
 };
 document.fonts.ready.then(fitWord);
 addEventListener('resize', fitWord);
-const onScroll = () => {
-  if (!word) return;
-  const r = word.getBoundingClientRect();
-  bar.classList.toggle('small', r.bottom < bar.offsetHeight);
-  if (!calm()) span.style.transform = `scale(${Math.max(0.85, 1 - Math.max(0, -r.top) / 1200)})`;
-};
-addEventListener('scroll', () => requestAnimationFrame(onScroll), { passive: true });
+fitWord();
+addEventListener('scroll', () => requestAnimationFrame(() => bar.classList.toggle('small', word.getBoundingClientRect().bottom < bar.offsetHeight)), { passive: true });
 
-// Filters show all the work, just projects, or just writing.
-const tiles = [...document.querySelectorAll('.tile')];
-document.querySelectorAll('.f').forEach((b) => b.addEventListener('click', () => {
-  document.querySelectorAll('.f').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-  tiles.forEach((t) => { t.hidden = b.dataset.f !== 'all' && t.dataset.kind !== b.dataset.f; });
-}));
-
-// The headline lights up a word at a time as its section scrolls past.
-const lit = document.querySelector('.lit'), lw = lit ? [...lit.querySelectorAll('.w')] : [];
-const light = () => {
-  if (!lit) return;
-  const r = lit.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
-  const n = Math.round(p * lw.length * 1.15);
-  lw.forEach((w, i) => w.classList.toggle('on', i < n));
-};
-addEventListener('scroll', () => requestAnimationFrame(light), { passive: true });
-light();
-
-// Sections and cards rise in once.
-const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('up'); rise.unobserve(e.target); } }), { threshold: 0.15 });
-document.querySelectorAll('.intro, .tiles > li, .head, .cards > li, .hello').forEach((el) => { el.classList.add('rise'); rise.observe(el); });
+// Cards rise in once.
+const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('up'); rise.unobserve(e.target); } }), { threshold: 0.1 });
+document.querySelectorAll('.cards > li').forEach((el) => { el.classList.add('rise'); rise.observe(el); });
 
 // The chip says which version this is, then gets out of the way.
 const chip = document.querySelector('.v4-chip');
 if (chip) setTimeout(() => chip.classList.add('gone'), 5000);
 
 // The die: spin, then another version, remembered for next time.
-document.getElementById('roll')?.addEventListener('click', (e) => {
+document.getElementById('roll').addEventListener('click', (e) => {
   const next = Math.random() < 0.5 ? 'v2' : 'v3';
   try { localStorage.setItem('version', next); } catch (err) { /* storage blocked, the roll still works once */ }
   const go = () => { location.href = next === 'v2' ? '/v2/' : '/'; };
