@@ -103,7 +103,7 @@ async function roll(from) {
   const next = others[Math.floor(Math.random() * others.length)];
   const words = 'A new look. Roll again anytime.';
   if (trends) { apply(next); toast('A new look for the rest of the site.'); return; }
-  if (still() || !document.startViewTransition) { apply(next); toast(words); return; }
+  if (still()) { apply(next); toast(words); return; }
   busy = true;
 
   const r = from.getBoundingClientRect(), size = 72;
@@ -139,6 +139,16 @@ async function roll(from) {
   await new Promise((res) => setTimeout(res, 220));
 
   // The new look opens in a circle from the die, and the die goes with the old one.
+  // Browsers without view transitions get a quick fade from the die instead of the circle.
+  if (!document.startViewTransition) {
+    apply(next);
+    const veil = Object.assign(document.createElement('div'), { className: 'die-veil' });
+    document.body.append(veil);
+    wrap.animate([{ opacity: 1 }, { opacity: 0, transform: getComputedStyle(wrap).transform + ' scale(1.6)' }], { duration: 400, fill: 'forwards' });
+    await veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
+    veil.remove(); wrap.remove(); shadow.remove();
+    busy = false; toast(words); return;
+  }
   root.classList.add('vt-die');
   const t = document.startViewTransition(() => { wrap.remove(); shadow.remove(); apply(next); });
   await t.ready;

@@ -316,3 +316,5 @@ body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
 .t-wall .ink-s{white-space:nowrap}
 .t-wall .hello .prose,.t-wall .about .prose{position:relative}
 .t-wall .about h1 .ink-u,.t-wall .hello h2 span{display:inline-block}
+.die-veil{position:fixed;inset:0;z-index:99;background:var(--bg);pointer-events:none}
+.site-menu .tog.die{display:inline-grid;place-items:center;width:40px;padding:0;text-decoration:none}
