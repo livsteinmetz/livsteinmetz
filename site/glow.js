@@ -16,7 +16,7 @@ showToggles();
 
 // The glow: a low-resolution heat map, blurred, in stepped bands. Each set runs from the page's charcoal to
 // one pale tone, always getting lighter, with neighboring hues only, so it reads as light and not as a rainbow.
-// The pale end is also the color of the titles in that section. Its shape changes as you scroll (rings, a corner
+// Its shape changes as you scroll (rings, a corner
 // sweep, a swirl from the side, drifting spots). While paintings or covers fill the screen, it fades to a haze
 // at the edges so the art has the screen to itself.
 const cv = document.getElementById('field');
@@ -40,8 +40,6 @@ if (cv) {
   cv.width = FW; cv.height = FH;
   const img = cx.createImageData(FW, FH);
   const sections = [...document.querySelectorAll('#story > header, #story > section, #deck > section')];
-  // Titles in each section take the pale end of its glow.
-  sections.forEach((sec, i) => { const p = SETS[i % SETS.length].at(-1); sec.style.setProperty('--accent', `rgb(${p.join(',')})`); });
   const art = [...document.querySelectorAll('.shelf')];
   let dim = 1;
   let t0 = performance.now(), t = 0, queued = false;
@@ -132,3 +130,17 @@ document.querySelectorAll('section.side').forEach((sec) => {
 // Lines rise in once, as they come into view.
 const rise = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('up'); rise.unobserve(e.target); } }), { threshold: 0.4 });
 document.querySelectorAll('.rise, .hero .line').forEach((el) => rise.observe(el));
+
+// Hints under a shelf wait until someone lingers on it, stay a few seconds, then fade, once per visit.
+document.querySelectorAll('.howto').forEach((tip) => {
+  const sec = tip.closest('section'), shelf = sec?.querySelector('.shelf');
+  if (!shelf) return;
+  let wait, done = false;
+  const hide = () => { tip.classList.remove('show'); done = true; clearTimeout(wait); };
+  new IntersectionObserver(([e]) => {
+    clearTimeout(wait);
+    if (done || !e.isIntersecting) return;
+    wait = setTimeout(() => { tip.classList.add('show'); setTimeout(hide, 4500); }, 1400);
+  }, { threshold: 0.7 }).observe(shelf);
+  shelf.addEventListener('pointerdown', hide);
+});

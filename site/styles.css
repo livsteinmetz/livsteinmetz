@@ -1,8 +1,8 @@
-:root{--night:#1c1c1c;--panel:#252528;--frame:#2a2a2e;--chalk:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--lime:#c9f24b;--coral:#ff7a6b;--lilac:#b3a7ff;--aqua:#52dccf;--sun:#ffd23f;--plate:transparent;
---ink:var(--chalk);--bg:var(--night);--yellow:var(--sun);--sky:#66c4ff;--pink:var(--lime);--gutter:clamp(16px,3vw,32px);
+:root{--night:#1c1c1c;--panel:#252528;--frame:#2a2a2e;--chalk:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--hi:#e8a48a;--coral:#ff7a6b;--lilac:#b3a7ff;--aqua:#52dccf;--sun:#ffd23f;--plate:#1c1c1c;
+--ink:var(--chalk);--bg:var(--night);--yellow:var(--sun);--sky:#66c4ff;--pink:var(--hi);--gutter:clamp(16px,3vw,32px);
 --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"Space Mono","Courier New",monospace;color-scheme:dark}
 /* High contrast raises only the text: pure white words, lighter accents, black plates. The glow stays. */
-.hc{--chalk:#fff;--muted:#fff;--line:#bdbac9;--lime:#dcff70;--aqua:#7ff0e6;--lilac:#d2caff;--plate:#000}
+.hc{--chalk:#fff;--muted:#fff;--line:#bdbac9;--hi:#ffc9b0;--aqua:#7ff0e6;--lilac:#d2caff;--plate:#000}
 /* The listening trends page and admin keep their light look. */
 body.light{--ink:#000;--bg:#fff;--line:#000;--muted:#444;--pink:#d81f8a;--yellow:#fff27a;--plate:transparent;--chalk:#000;color-scheme:light}
 *{box-sizing:border-box}
@@ -74,7 +74,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .flip{display:flex;gap:24px;font-size:1.375rem;margin-bottom:16px}
 .flip a{text-decoration:none}.flip a[aria-current]{font-weight:500;text-decoration:underline}
 .track{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font:400 1.75rem/1.15 var(--serif);padding:11px 0;border-top:1px solid var(--line);text-decoration:none}
-.track small{font:400 .9375rem/1 var(--sans);color:var(--muted);white-space:nowrap}.track[aria-current]{color:var(--lime)}
+.track small{font:400 .9375rem/1 var(--sans);color:var(--muted);white-space:nowrap}.track[aria-current]{color:var(--hi)}
 .stage{flex:0 1 380px;min-width:0;width:100%}
 .detail{padding:0 var(--gutter) 56px;display:grid;grid-template-columns:3fr 2fr;gap:clamp(28px,5vw,64px);align-items:start}
 .detail h1{font:400 clamp(2.2rem,5vw,4rem)/1.02 var(--serif);grid-column:1/-1;text-wrap:balance}
@@ -91,7 +91,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .page h1{font:400 clamp(2.6rem,6.4vw,5rem)/1 var(--serif);margin-bottom:.5em}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;margin-top:40px}
 .cols h2{font:400 1.6rem/1.1 var(--serif);margin-bottom:8px}.cols ul{list-style:none;margin:0;padding:0}.cols li{border-top:1px solid var(--line);padding:8px 0;line-height:1.3}
-.btn{display:inline-block;margin-top:18px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 22px;text-decoration:none;font-weight:600}.btn:hover{color:var(--bg);background:var(--lime)}
+.btn{display:inline-block;margin-top:18px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 22px;text-decoration:none;font-weight:600}.btn:hover{color:var(--bg);background:var(--hi)}
 .play{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}.play iframe{width:100%;height:352px;border:0}
 @media(max-width:760px){.detail{grid-template-columns:1fr}.stage{flex-basis:100%}.track{font-size:1.375rem}.shelf>a{flex-basis:74vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}
@@ -265,7 +265,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .hero .line{display:inline}
 .next{position:fixed;left:max(var(--gutter),env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:10px;font:600 13px/1 var(--sans);color:var(--chalk);background:var(--plate);border:0;cursor:pointer;padding:5px 14px 5px 5px;border-radius:999px;transition:opacity .3s,transform .3s}
 .next.done{opacity:0;transform:translateY(12px);pointer-events:none}
-.next:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.next:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
 .next .arrow{width:38px;height:38px;border-radius:50%;background:var(--chalk);position:relative;animation:bob 2.4s ease-in-out infinite}
 .next .arrow::after{content:"";position:absolute;left:50%;top:44%;width:9px;height:9px;border:solid var(--night);border-width:0 2.5px 2.5px 0;transform:translate(-50%,-50%) rotate(45deg)}
 @keyframes bob{0%,70%,100%{transform:none}80%{transform:translateY(5px)}90%{transform:translateY(0)}}
@@ -286,7 +286,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .hero .line.up,.rise.up{transform:none;opacity:1}
 .hero .line{display:inline}
 /* Book-jacket titles: Instrument Sans caps, one flat color measured from the painting. */
-.jt{position:absolute;left:7%;right:7%;z-index:2;margin:0;color:var(--tc,var(--lime));font:700 10.5cqw/.94 var(--sans);font-stretch:85%;text-transform:uppercase;letter-spacing:-.005em;text-wrap:balance;overflow-wrap:normal;pointer-events:none}
+.jt{position:absolute;left:7%;right:7%;z-index:2;margin:0;color:var(--tc,var(--hi));font:700 10.5cqw/.94 var(--sans);font-stretch:85%;text-transform:uppercase;letter-spacing:-.005em;text-wrap:balance;overflow-wrap:normal;pointer-events:none}
 .jt.top{top:6%}.jt.bottom{bottom:6%}
 .jt.wait{visibility:hidden}
 .jt.off{position:static;display:block;color:var(--chalk);padding:10px 0 0}
@@ -299,7 +299,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .cc.turned{transform:rotateY(180deg)}
 .cc-a,.cc-b{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:4px}
 .cc-a{all:unset;grid-area:1/1;display:flex;flex-direction:column;background:var(--frame);padding:clamp(14px,1.6vw,22px);border-radius:4px;cursor:pointer;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.cc-a:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.cc-a:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
 .cc-a .sleeve{aspect-ratio:auto;overflow:visible;background:none}
 .cc-a .sleeve img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;transform:none}
 .cc-a .jt.off{padding-top:12px}
@@ -318,7 +318,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .cards .frame{flex:0 0 clamp(210px,21vw,280px)}
 .chip{display:inline-flex;align-items:center;gap:8px;background:var(--panel);color:var(--chalk);border-radius:999px;padding:9px 13px;font:600 12px/1 var(--sans)}
 .chip[hidden]{display:none}
-.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.eq i{width:2px;background:var(--lime);animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
+.eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}.eq i{width:2px;background:var(--hi);animation:eq .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:.2s}.eq i:nth-child(3){animation-delay:.4s}
 @keyframes eq{0%,100%{height:3px}50%{height:12px}}
 .credit{position:relative;z-index:1;color:var(--muted)}.credit a{color:var(--chalk)}
 .credit p{background:var(--plate);display:inline-block;padding:4px 8px;border-radius:4px}
@@ -339,12 +339,12 @@ h3.ctitle{margin:0;font-weight:inherit}
 .scroll-cue{display:none!important}
 .hang .cover{display:block}
 /* Every cover title is the same size. In high contrast mode each line sits on solid black. */
-.hc .jt span{background:#000;color:var(--lime);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.04em .14em}
-/* Listening trends in the dark theme: Instrument faces, chalk ink, lime for the big numbers. */
+.hc .jt span{background:#000;-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.04em .14em}
+/* Listening trends in the dark theme: Instrument faces, chalk ink, apricot for the big numbers. */
 .wrapped{color:var(--chalk)}
 .wrapped svg text{fill:var(--chalk)}
 .wrapped-head h1,.wrapped .scene-copy h2,.how-inner h2{font-family:var(--serif)!important;font-weight:400!important}
-.count,.big-num{font:700 clamp(100px,24vw,340px)/.9 var(--sans)!important;font-stretch:85%!important;color:var(--lime)!important}
+.count,.big-num{font:700 clamp(100px,24vw,340px)/.9 var(--sans)!important;font-stretch:85%!important;color:var(--hi)!important}
 .big-num{font-size:clamp(80px,12vw,180px)!important}
 .scene-copy p,.wrapped-head .lede,#globe-song,.tracks .by{color:var(--muted)}
 .poem blockquote{font:400 clamp(38px,7vw,110px)/1.05 var(--serif);color:var(--chalk)}
@@ -356,7 +356,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .gate input,.today-where input{background:var(--panel);color:var(--chalk);border:1.5px solid var(--line);border-radius:6px}
 .linkish,.textbtn,.how-inner summary{color:var(--chalk)}
 .gig-list li{border-top-color:var(--line)}.tracks li{border-bottom-color:var(--line)}
-.scrub input{accent-color:var(--lime)}
+.scrub input{accent-color:var(--hi)}
 .wrapped .plate{background:var(--plate);border-radius:8px;padding:clamp(8px,1.5vw,16px)}
 .wrapped .scene-copy,.wrapped-head,.gate,.how-inner{background:var(--plate);padding:14px 18px;border-radius:8px}
 .wrapped-head{margin:12px var(--gutter) 0;display:inline-block}
@@ -368,9 +368,15 @@ h3.ctitle{margin:0;font-weight:inherit}
    the glow keeps to the edges, and a fine grain sits on the background only. The paintings are never touched. */
 .frame,.cc-a{background:none;padding:0;border-radius:0}
 .cc-a .cap,.frame .cap{padding-top:10px}
-.jt{color:var(--tc,var(--accent,var(--chalk)))}
-.hc .jt span{color:var(--accent,var(--chalk))}
+.jt{color:var(--tc,#fff)}
+.hc .jt span{color:#fff}
 #field{-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 50%,transparent 20%,#000 85%);mask-image:radial-gradient(ellipse 70% 60% at 50% 50%,transparent 20%,#000 85%);transition:opacity .2s linear}
 .grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.14;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 #field~*:not(.segments):not(.next):not(.grain){position:relative;z-index:1}
 .hc .grain{display:none}
+/* The headline's backing is only as wide as its words. */
+.statement{width:fit-content}
+/* Hints show when someone lingers on a shelf, then fade away. */
+.howto{opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s;pointer-events:none}
+.howto.show{opacity:1;transform:none}
+.calm .howto{transition:none}
