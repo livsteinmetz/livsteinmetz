@@ -380,3 +380,21 @@ h3.ctitle{margin:0;font-weight:inherit}
 .howto{opacity:0;transform:translateY(4px);transition:opacity .5s,transform .5s;pointer-events:none}
 .howto.show{opacity:1;transform:none}
 .calm .howto{transition:none}
+/* A card is as tall as its front; the back scrolls inside it if it runs long. */
+.cc-b{grid-area:auto;position:absolute;inset:0;overflow:auto}
+.cc{display:block}
+.cc-a{display:flex;flex-direction:column;width:100%;box-sizing:border-box}
+/* Hints float under the shelf so they don't hold space open. */
+.side{position:relative}
+.howto{position:absolute;left:0;right:0;bottom:6px;margin:0}
+.dots{margin-bottom:0}
+/* Looking closer: a full screen deep zoom. */
+.lookbox{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;background:var(--night);color:var(--chalk);display:none;flex-direction:column}
+.lookbox[open]{display:flex}
+.lookbox::backdrop{background:var(--night)}
+.lookbox .zoom{flex:1;min-height:0}
+.lookbox .zoom img{display:block;max-width:100%;max-height:100%;margin:auto}
+.lookbox p{margin:0;padding:12px var(--gutter) 6px;font-size:15px;text-align:center}
+.lb-how{display:block;text-align:center;color:var(--muted);font-size:13px;padding:0 var(--gutter) 14px}
+.lb-close{position:absolute;top:16px;right:16px;z-index:5;font:600 14px/1 var(--sans);color:var(--night);background:var(--chalk);border:0;border-radius:999px;padding:11px 16px;cursor:pointer}
+.lb-close:focus-visible{outline:3px solid var(--hi);outline-offset:3px}

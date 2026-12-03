@@ -24,7 +24,7 @@ const STATEMENT = "I lead digital product, experience, and strategy for cultural
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
-// The covers on Side B rotate through the paintings; a daily build moves them along.
+// The covers in Writing rotate through the paintings; a daily build moves them along.
 const day = Math.floor(Date.now() / 864e5);
 const pool = ['annunciation', 'dancers', 'goldfish', 'boat'];
 const rotating = (i) => pool[(day + i) % pool.length];
@@ -92,7 +92,7 @@ const dots = '<div class="dots" aria-hidden="true"></div>';
 const howLook = '<p class="howto"><span class="on-hover">Hover to look closer. Click and hold to see the whole painting.</span><span class="on-touch">Touch and hold a cover to see the whole painting.</span></p>';
 const howFlip = '<p class="howto"><span>Tap a cover to turn it over.</span></p>';
 const shelf = (items, label, id) => `<section class="side" id="${id}" aria-labelledby="${id}-title">${head(id, label)}<ol class="shelf">${items.filter((c) => shown(`${id}:${c.slug}`)).map((c) => `<li class="frame" data-item="${id}:${c.slug}">${cover(c)}</li>`).join('')}</ol>${dots}${id === 'playing' ? '' : howLook}</section>`;
-const wallShelf = wall.length ? `<section class="side" id="on-the-wall" aria-labelledby="on-the-wall-title">${head('on-the-wall', 'Looking')}<ol class="shelf">${wall.filter((w) => shown(`looking:${w.id}`)).map((w, i) => `<li class="frame" data-item="looking:${w.id}"><a class="hang look" href="${w.web}" data-caption="${esc(w.title)}, ${esc(w.artist)}. ${esc(w.museum)}"><figure role="group" aria-label="media"><div class="still"><img src="${w.web}" alt="${esc(w.title)} by ${esc(w.artist)}" loading="lazy" decoding="async" width="${w.w}" height="${w.h}" style="object-position:${[50, 30, 70, 40][i % 4]}% ${[35, 60, 45, 25][i % 4]}%"></div><figcaption class="cap"><i>${esc(w.title)}</i>, ${esc(w.artist)}<br>${esc(w.museum)}</figcaption></figure></a></li>`).join('')}</ol>${dots}<dialog class="lookbox"><img alt=""><p></p></dialog></section>` : '';
+const wallShelf = wall.length ? `<section class="side" id="on-the-wall" aria-labelledby="on-the-wall-title">${head('on-the-wall', 'Looking')}<ol class="shelf">${wall.filter((w) => shown(`looking:${w.id}`)).map((w, i) => `<li class="frame" data-item="looking:${w.id}"><a class="hang look" href="${w.web}" data-caption="${esc(w.title)}, ${esc(w.artist)}. ${esc(w.museum)}"${w.zoom ? ` data-zoom="${esc(JSON.stringify(w.zoom))}"` : ''}><figure role="group" aria-label="media"><div class="still"><img src="${w.web}" alt="${esc(w.title)} by ${esc(w.artist)}" loading="lazy" decoding="async" width="${w.w}" height="${w.h}" style="object-position:${[50, 30, 70, 40][i % 4]}% ${[35, 60, 45, 25][i % 4]}%"></div><figcaption class="cap"><i>${esc(w.title)}</i>, ${esc(w.artist)}<br>${esc(w.museum)}</figcaption></figure></a></li>`).join('')}</ol>${dots}<dialog class="lookbox" aria-label="Look closer"><div class="zoom"></div><p></p><button type="button" class="lb-close">Close</button><span class="lb-how" aria-hidden="true">Scroll or pinch to zoom, drag to look around</span></dialog></section>` : '';
 const pages = {};
 const mat = () => 'class="frame"';
 const sendable = playlists.filter((p) => sendLists[p.id]?.length);
@@ -122,7 +122,7 @@ function record(current, sideKey) {
   const list = side[sideKey].filter((c) => c.slug === current.slug || shown(`${sideKey === 'a' ? 'working' : isMusic(c) ? 'playing' : 'writing'}:${c.slug}`));
   const tracks = list.map((c) => `<a class="track" data-track="${c.slug}" href="${c.href}"${c.slug === current.slug ? ' aria-current="page"' : ''}><span>${esc(c.title)}</span><small>${esc(c.date)}</small></a>`).join('');
   const other = sideKey === 'a' ? side.b[0] : side.a[0];
-  const flip = `<div class="flip"><a href="${sideKey === 'a' ? current.href : side.a[0].href}"${sideKey === 'a' ? ' aria-current="true"' : ''}>Side A</a><a href="${sideKey === 'b' ? current.href : side.b[0].href}"${sideKey === 'b' ? ' aria-current="true"' : ''}>Side B</a></div>`;
+  const flip = `<div class="flip"><a href="${sideKey === 'a' ? current.href : side.a[0].href}"${sideKey === 'a' ? ' aria-current="true"' : ''}>Working</a><a href="${sideKey === 'b' ? current.href : side.b[0].href}"${sideKey === 'b' ? ' aria-current="true"' : ''}>Writing</a></div>`;
   const stage = list.map((c) => cover(c, 'div').replace('class="cover', `${c.slug === current.slug ? '' : 'hidden '}class="cover`)).join('');
   return `<section class="record"><div class="tracks" data-tracks>${flip}${tracks}</div><div class="stage ${sideKey === 'b' ? 'notes-stage' : ''}" data-stage data-current="${current.slug}">${stage}</div></section>`;
 }

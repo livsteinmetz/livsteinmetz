@@ -5,6 +5,19 @@ export const BASE = 'https://d2r83x5xt28klo.cloudfront.net/tiles/';
 
 // Barnes works come from the Barnes tile server; a few others are tiled into /tiles on this site.
 export const tileBase = (id) => (String(id).startsWith('/') ? `${id}/` : `${BASE}${id}/`);
+// The deep zoom viewer loads only when someone opens one. Barnes tiles name their quality "color", not "default".
+let viewerReady = null;
+const loadViewer = () => viewerReady || (viewerReady = new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js';
+  s.onload = () => {
+    const OSD = window.OpenSeadragon, get = OSD.IIIFTileSource.prototype.getTileUrl;
+    OSD.IIIFTileSource.prototype.getTileUrl = function (...a) { const u = get.call(this, ...a); return u.startsWith(BASE) || u.includes('/tiles/') ? u.replace('default', 'color') : u; };
+    ok(OSD);
+  };
+  s.onerror = no;
+  document.head.append(s);
+}));
 
 export function tiles({ id, w, h, crop }, sf) {
   const [cx, cy, cw, ch] = crop;
@@ -117,15 +130,41 @@ if (typeof document !== 'undefined') {
     });
   });
 
+  // A work on the Looking shelf opens into a deep zoom: the museum's IIIF image service where it has one,
+  // the Barnes tiles for Barnes works, or the largest open image otherwise.
   const box = document.querySelector('.lookbox');
   if (box) {
-    document.querySelectorAll('.look').forEach((a) => a.addEventListener('click', (e) => {
+    const pane = box.querySelector('.zoom');
+    let viewer = null;
+    const close = () => { box.close(); };
+    box.addEventListener('close', () => { viewer?.destroy(); viewer = null; pane.replaceChildren(); });
+    box.querySelector('.lb-close').addEventListener('click', close);
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    document.querySelectorAll('.look').forEach((a) => a.addEventListener('click', async (e) => {
       e.preventDefault();
-      box.querySelector('img').src = a.href;
       box.querySelector('p').textContent = a.dataset.caption;
       box.showModal();
+      let zoom = {};
+      try { zoom = JSON.parse(a.dataset.zoom || '{}'); } catch (err) { /* no zoom source, use the shelf image */ }
+      try {
+        const OSD = await loadViewer();
+        let source = { type: 'image', url: zoom.image || a.href, buildPyramid: false };
+        if (zoom.iiif) source = zoom.iiif;
+        if (zoom.barnes) {
+          const info = await (await fetch(`${tileBase(zoom.barnes)}info.json`)).json();
+          info['@id'] = BASE + zoom.barnes; info.profile[1].qualities = ['color'];
+          info.sizes = [{ width: info.width, height: info.height }];
+          info.tiles = [{ width: TILE, height: TILE, scaleFactors: [1, 2, 4] }];
+          source = info;
+        }
+        if (!box.open) return;
+        viewer = OSD({ element: pane, tileSources: [source], showNavigationControl: false, minZoomImageRatio: 0.9, visibilityRatio: 0.6, gestureSettingsMouse: { clickToZoom: false, dblClickToZoom: true } });
+        // If the big image can't load, fall back to the one on the shelf.
+        viewer.addHandler('open-failed', () => { if (zoom.iiif || zoom.image || zoom.barnes) viewer.open({ type: 'image', url: a.href }); });
+      } catch (err) {
+        const img = new Image(); img.src = a.href; img.alt = ''; pane.replaceChildren(img);
+      }
     }));
-    box.addEventListener('click', () => box.close());
   }
 
   document.fonts.ready.then(() => fit());
@@ -234,10 +273,7 @@ if (typeof document !== 'undefined') {
   if (v) new IntersectionObserver(async (es, o) => {
     if (!es[0].isIntersecting) return;
     o.disconnect();
-    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/openseadragon@4.1.1/build/openseadragon/openseadragon.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
-    const OSD = window.OpenSeadragon, id = v.dataset.viewer;
-    const get = OSD.IIIFTileSource.prototype.getTileUrl;
-    OSD.IIIFTileSource.prototype.getTileUrl = function (...a) { return get.call(this, ...a).replace('default', 'color'); };
+    const OSD = await loadViewer(), id = v.dataset.viewer;
     const own = id.startsWith('/');
     const info = await (await fetch(`${tileBase(id)}info.json`)).json();
     info['@id'] = own ? location.origin + id : BASE + id; info.profile[1].qualities = ['color'];
