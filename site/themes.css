@@ -299,3 +299,20 @@ body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
 .t-paper .meta:not(#x){grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 20px}
 .t-paper .meta dt{grid-column:1;margin:0;padding:12px 0}
 .t-paper .meta dd:not(#x){grid-column:2;margin:0;padding:10px 0 12px;border-top:1px solid var(--line)}
+/* Nothing is ever bigger than the name on the home page. */
+.t-paper .page h1,.t-paper .title4{font-size:min(clamp(3rem,7vw,6.5rem),var(--name-size,999px))}
+@media(max-width:700px){.t-paper .page h1,.t-paper .title4{font-size:min(3.25rem,var(--name-size,999px))}}
+.t-paper .sidehead h2{font-size:min(clamp(2.2rem,4.2vw,3.5rem),var(--name-size,999px))}
+.t-paper .wall span,.t-paper .trends-row span{font-size:min(clamp(1.9rem,4vw,3.5rem),var(--name-size,999px))}
+
+/* Wall: every tile is the same book-cover rectangle, so it reads apart from the squares in the other looks. */
+.t-wall .shelf{align-items:stretch}
+.t-wall .shelf>li{display:flex;flex-direction:column}
+.t-wall .shelf>li .cover,.t-wall .shelf>li .still,.t-wall .shelf>li .still.jacket,.t-wall .shelf>li .still.sleeve,.t-wall .cc-a .still.jacket{aspect-ratio:2/3}
+.t-wall .shelf>li .still img,.t-wall .shelf>li .sleeve img{width:100%;height:100%;object-fit:cover}
+.t-wall .shelf>li .hang,.t-wall .shelf>li .cc,.t-wall .shelf>li>a.cover{flex:1}
+/* Wall About page: hand-drawn notes in the margins. */
+.t-wall .about h1,.t-wall .about p,.t-wall .hello h2,.t-wall .hello p{position:relative}
+.t-wall .ink-s{white-space:nowrap}
+.t-wall .hello .prose,.t-wall .about .prose{position:relative}
+.t-wall .about h1 .ink-u,.t-wall .hello h2 span{display:inline-block}

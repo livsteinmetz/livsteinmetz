@@ -20,13 +20,31 @@ document.querySelectorAll('.masthead nav, .masthead .toggles').forEach((g) => {
 
 // The big name fills the width of the page. Once it scrolls away, a small one shows in the bar.
 const bar = document.querySelector('.masthead'), big = document.querySelector('.bigname');
-const fit = () => document.querySelectorAll('.bigname, .bigword').forEach((el) => {
-  if (!el.offsetParent) return;
+const sizeFor = (el) => {
   const span = el.querySelector('span'), cs = getComputedStyle(el);
   el.style.fontSize = '100px';
   const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  el.style.fontSize = `${(100 * room) / span.scrollWidth}px`;
-});
+  return (100 * room) / span.scrollWidth;
+};
+// A page's word across the top (About, Double Bass) is never bigger than the name on the home page.
+let ruler;
+const nameSize = () => {
+  if (!ruler) {
+    ruler = Object.assign(document.createElement('p'), { className: 'bigname', innerHTML: '<span>Olivia Steinmetz</span>' });
+    ruler.setAttribute('aria-hidden', 'true');
+    Object.assign(ruler.style, { position: 'absolute', left: '0', right: '0', top: '0', visibility: 'hidden', pointerEvents: 'none', display: 'block', overflow: 'hidden', height: '0' });
+    document.body.append(ruler);
+  }
+  return ruler.offsetParent ? sizeFor(ruler) : Infinity;
+};
+const fit = () => {
+  if (big?.offsetParent) big.style.fontSize = `${sizeFor(big)}px`;
+  const words = [...document.querySelectorAll('.bigword')].filter((el) => el.offsetParent);
+  const cap = nameSize();
+  // Every other big heading reads this too, so nothing on a page outgrows the name.
+  if (cap !== Infinity) document.documentElement.style.setProperty('--name-size', `${cap.toFixed(1)}px`);
+  words.forEach((el) => { el.style.fontSize = `${Math.min(sizeFor(el), cap)}px`; });
+};
 const tuck = () => bar?.classList.toggle('small', !big || !big.offsetParent || big.getBoundingClientRect().bottom < bar.offsetHeight);
 document.fonts.ready.then(() => { fit(); tuck(); });
 addEventListener('resize', () => { fit(); tuck(); });

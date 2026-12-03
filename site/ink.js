@@ -65,6 +65,31 @@ function ring(el, i) {
   drawWhenSeen(s);
 }
 
+// A quick wavy line under a phrase, like a margin note.
+function squiggle(el, i) {
+  const host = el.parentElement, r = rng(83 + i), b = within(el, host), w = b.w + 6;
+  const pts = [];
+  for (let x = 0; x <= w; x += 7) pts.push([x + 3, 6 + Math.sin(x / 7 * Math.PI) * 3 + (r() - 0.5) * 1.2]);
+  const s = svg(host, { x: b.x - 3, y: b.y + b.h - 2, w: w + 6, h: 14 }, [[smooth(pts), INK, 2]]);
+  drawWhenSeen(s);
+}
+
+// A loose arrow from a heading to the thing it points at, curving out through the right margin.
+function arrow(el, i) {
+  const to = document.querySelector(el.dataset.inkTo);
+  if (!to) return;
+  const host = el.parentElement, a = within(el, host), t = within(to, host), r = rng(101 + i);
+  const x0 = a.x + a.w + 14, y0 = a.y + a.h * 0.55, x1 = t.x + t.w + 10, y1 = t.y + t.h * 0.5;
+  const bend = Math.max(60, Math.abs(x1 - x0) * 0.3);
+  const mx = Math.max(x0, x1) + bend, my = (y0 + y1) / 2 + (r() - 0.5) * 8;
+  const line = smooth([[x0, y0], [mx - bend * 0.3, y0 + 2], [mx, my], [x1 + bend * 0.5, y1 + 4], [x1, y1]]);
+  const head = `M${(x1 + 11).toFixed(1)} ${(y1 - 8).toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)} L${(x1 + 12).toFixed(1)} ${(y1 + 6).toFixed(1)}`;
+  const left = Math.min(x0, x1) - 4, top = Math.min(y0, y1) - 16;
+  const shift = (d) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (m, x, y) => `${(+x - left).toFixed(1)} ${(+y - top).toFixed(1)}`);
+  const s = svg(host, { x: left, y: top, w: mx - left + 12, h: Math.abs(y1 - y0) + 40 }, [[shift(line), INK, 2], [shift(head), INK, 2]]);
+  drawWhenSeen(s);
+}
+
 // Lines from a project to its posts appear while the project is hovered or focused.
 let links = null;
 function connect(li) {
@@ -95,6 +120,8 @@ function start() {
   if (!on) return;
   document.querySelectorAll('.ink-u').forEach(underline);
   document.querySelectorAll('.ink-o').forEach(ring);
+  document.querySelectorAll('.ink-s').forEach(squiggle);
+  document.querySelectorAll('[data-ink-to]').forEach(arrow);
 }
 export function marks(enable) { on = enable; document.fonts.ready.then(start); }
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 200); });
