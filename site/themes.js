@@ -19,13 +19,14 @@ document.querySelectorAll('.masthead nav, .masthead .toggles').forEach((g) => {
 });
 
 // The big name fills the width of the page. Once it scrolls away, a small one shows in the bar.
-const bar = document.querySelector('.masthead'), big = document.querySelector('.bigname'), bigSpan = big?.querySelector('span');
-const fit = () => {
-  if (!big || !big.offsetParent) return;
-  big.style.fontSize = '100px';
-  const room = big.clientWidth - parseFloat(getComputedStyle(big).paddingLeft) * 2;
-  big.style.fontSize = `${(100 * room) / bigSpan.scrollWidth}px`;
-};
+const bar = document.querySelector('.masthead'), big = document.querySelector('.bigname');
+const fit = () => document.querySelectorAll('.bigname, .bigword').forEach((el) => {
+  if (!el.offsetParent) return;
+  const span = el.querySelector('span'), cs = getComputedStyle(el);
+  el.style.fontSize = '100px';
+  const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  el.style.fontSize = `${(100 * room) / span.scrollWidth}px`;
+});
 const tuck = () => bar?.classList.toggle('small', !big || !big.offsetParent || big.getBoundingClientRect().bottom < bar.offsetHeight);
 document.fonts.ready.then(() => { fit(); tuck(); });
 addEventListener('resize', () => { fit(); tuck(); });

@@ -157,3 +157,123 @@ html:not(.t-wall) svg.ink{display:none}
   .t-paper .masthead nav,.t-paper .masthead .toggles{display:none}
   .t-paper .masthead{justify-content:space-between}
 }
+
+/* ------- Subpages ------- */
+/* Extras only the paper look shows. */
+.bigword,.lead4,.facts4,.colophon .thumb,.wall small,.trends-row small{display:none}
+.hello{padding:0 var(--gutter) 64px}
+.hello h2{font:400 clamp(1.6rem,3vw,2.2rem)/1.1 var(--serif);margin:0 0 .4em}
+.t-paper .bigword{display:block;margin:0;padding:clamp(8px,2vw,20px) var(--gutter) 0;font:400 1px/.86 var(--serif);letter-spacing:-.02em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+.t-paper .bigword span{display:inline-block}
+.t-paper .vh,.t-paper .about h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.t-paper .tags{display:block}
+.t-paper .page h1,.t-paper .title4{font:400 clamp(3rem,7vw,6.5rem)/.95 var(--serif);letter-spacing:-.01em;margin:0 0 .3em;text-wrap:balance}
+.t-paper .page h2,.t-paper .hello h2{font:400 clamp(2rem,3.6vw,3rem)/1 var(--serif);margin:1.2em 0 .5em}
+.t-paper .prose{max-width:62ch}
+.t-paper .pillish,.t-paper .hello a[data-mail],.t-paper .page .btn{display:inline-flex;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:var(--bg);border-radius:999px;padding:12px 16px;min-height:40px;text-decoration:none;border:0}
+.t-paper main:has(>.hello:last-child)+.credit,.t-paper body.fun .credit{margin-top:0;border-radius:0}
+
+/* About: the word across the page, a big opening line, four quick facts, then Say hello in the dark band. */
+.t-paper .about{padding-top:0}
+.t-paper .about .prose{max-width:none}
+.t-paper .about .prose>p:not(.lede4){max-width:62ch}
+.t-paper .lede4{font:400 clamp(1.8rem,3.4vw,3.25rem)/1.05 var(--serif);max-width:19em;margin:clamp(24px,3vw,40px) 0 0;text-wrap:balance}
+.t-paper .facts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 20px;margin:clamp(28px,4vw,48px) 0 clamp(36px,5vw,56px)}
+.t-paper .facts4 div{border-top:1px solid var(--line);padding:12px 0}
+.t-paper .facts4 dt,.t-paper .meta dt{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.t-paper .facts4 dd{margin:0}
+.t-paper .hello{--ink:#f3f2ee;--bg:#0d0d0d;--soft:#8d8b86;background:#0d0d0d;color:#f3f2ee;margin-top:clamp(60px,8vw,110px);border-radius:28px 28px 0 0;padding:clamp(40px,5vw,70px) var(--gutter) 10px}
+.t-paper .hello h2{margin-top:0}
+.t-paper .hello p{font:400 clamp(1.4rem,2.4vw,2.1rem)/1.15 var(--serif);max-width:24em}
+.t-paper .hello a[data-mail]{background:#f3f2ee;color:#0d0d0d;vertical-align:middle;margin-left:4px}
+
+/* Projects and posts: every one listed on the left, the one you're on opens on the right. */
+.t-paper main:has(>.record){display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,2.4fr);column-gap:clamp(32px,5vw,64px);padding:clamp(20px,3vw,36px) var(--gutter) 0;align-items:start}
+.t-paper main:has(>.record)>.record{display:contents}
+.t-paper main:has(>.record) .tracks{grid-column:1;grid-row:1/span 9;position:sticky;top:80px;padding:0}
+.t-paper main:has(>.record) .flip{display:none}
+.t-paper main:has(>.record) .track{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 0;color:var(--soft);text-decoration:none;font-size:1rem;transition:color .2s}
+.t-paper main:has(>.record) .track small{display:none}
+.t-paper main:has(>.record) .track:hover,.t-paper main:has(>.record) .track[aria-current]{color:var(--ink)}
+.t-paper main:has(>.record) .track[aria-current] span{font-weight:600}
+.t-paper main:has(>.record) .track[aria-current]::after{content:"";width:22px;height:10px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h26M20 1l6 6-6 6' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h26M20 1l6 6-6 6' fill='none' stroke='black' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat}
+.t-paper main:has(>.record) .stage{grid-column:2;grid-row:3;flex:none;width:100%;max-width:none;margin:0 0 34px}
+.t-paper main:has(>.record) .stage .cover{border-radius:14px}
+.t-paper main:has(>.record) .detail{display:contents}
+.t-paper main:has(>.record) .detail>*,.t-paper main:has(>.record) .closer{grid-column:2;min-width:0}
+.t-paper main:has(>.record) .lead4{display:block;grid-row:1}
+.t-paper main:has(>.record) .detail>header{grid-row:2}
+.t-paper main:has(>.record) .detail>.prose{grid-row:4}
+.t-paper main:has(>.record) .detail>.meta{grid-row:5}
+.t-paper main:has(>.record) .detail>.shot{grid-row:6}
+.t-paper main:has(>.record) .detail>.gallery{grid-row:7}
+.t-paper main:has(>.record) .closer{grid-row:8;padding:0}
+.t-paper main:has(>.record) .title4{margin:4px 0 .15em}
+.t-paper main:has(>.record) .detail h1{font:400 clamp(1.5rem,2.4vw,2.1rem)/1.15 var(--serif);margin:0 0 22px}
+.t-paper .meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin:28px 0 0}
+.t-paper .meta dt{border-top:1px solid var(--line);padding-top:12px}
+.t-paper .meta dt,.t-paper .meta dd{grid-column:auto}
+.t-paper .meta{grid-auto-flow:row}
+.t-paper .meta dd{margin:0 0 14px}
+/* Posts have no lead block; the post list does the same job. */
+.t-paper main:has(>.record) .detail:not(:has(.lead4))>header{grid-row:1}
+.t-paper main:has(>.record) .detail:not(:has(.lead4))>header h1{font:400 clamp(2.4rem,5vw,4.5rem)/1 var(--serif)}
+.t-paper main:has(>.record):has(.detail:not(:has(.lead4))) .stage{grid-row:2}
+.t-paper main:has(>.record):has(.detail:not(:has(.lead4))) .detail>.prose{grid-row:3}
+
+/* The fun pages, Listening and Double Bass, go dark like the bottom of the home page. */
+.t-paper body.fun{--bg:#0d0d0d;--ink:#f3f2ee;--chalk:#f3f2ee;--night:#0d0d0d;--muted:#8d8b86;--soft:#8d8b86;--panel:#2b2b2b;--line:#2b2b2b;background:#0d0d0d;color:#f3f2ee}
+html.t-paper:has(body.fun){background:#0d0d0d}
+.t-paper body.fun .pillish,.t-paper body.fun .page .btn{background:#f3f2ee;color:#0d0d0d}
+
+/* Double Bass: the word across the page, the painting held on the left, lists on the right. */
+.t-paper main:has(>.bigword+.record){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,64px);padding:0 var(--gutter);align-items:start}
+.t-paper main:has(>.bigword+.record)>.bigword{grid-column:1/-1;padding:clamp(8px,2vw,20px) 0 clamp(24px,3vw,40px)}
+.t-paper main:has(>.bigword+.record)>.record{padding:0;position:sticky;top:80px;display:block}
+.t-paper main:has(>.bigword+.record) .tracks{display:none}
+.t-paper main:has(>.bigword+.record) .stage{max-width:none;width:100%}
+.t-paper main:has(>.bigword+.record) .stage .cover{border-radius:14px}
+.t-paper main:has(>.bigword+.record)>.page{padding:0 0 clamp(60px,8vw,100px)}
+.t-paper main:has(>.bigword+.record)>.page>p{font:400 clamp(1.5rem,2.4vw,2.1rem)/1.15 var(--serif);margin:0 0 22px}
+.t-paper main:has(>.bigword+.record) .cols{display:block;margin-top:10px}
+.t-paper main:has(>.bigword+.record) .cols h2{font-size:clamp(2rem,3.4vw,2.8rem);margin:1.1em 0 .4em}
+
+/* Listening: one big list, and each cover peeks out when you point at its row. */
+.t-paper body.fun main:not(:has(>.bigword)){display:block;padding:0}
+.t-paper body.fun main:not(:has(>.bigword))>.record{display:none}
+.t-paper body.fun main:not(:has(>.bigword))>.page{padding-top:clamp(20px,3vw,36px)!important;padding-bottom:clamp(60px,8vw,100px)}
+.t-paper body.fun .lead4{display:block}
+.t-paper .sub4{font:400 clamp(1.5rem,2.4vw,2.1rem)/1.15 var(--serif);max-width:24em;margin:0 0 30px}
+.t-paper .wall{display:block;list-style:none;margin:0;padding:0;max-height:none;overflow:visible}
+.t-paper .wall li,.t-paper .trends-row{border-top:1px solid var(--line);margin:0}
+.t-paper .trends-row{border-bottom:1px solid var(--line)}
+.t-paper .wall a,.t-paper .trends-row a{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto 28px;align-items:center;gap:24px;padding:14px 0;text-decoration:none;color:inherit}
+.t-paper .wall a::after,.t-paper .trends-row a::after{content:"";width:28px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h26M20 1l6 6-6 6' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 14'%3E%3Cpath d='M0 7h26M20 1l6 6-6 6' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E") center/contain no-repeat}
+.t-paper .wall span,.t-paper .trends-row span{display:block;margin:0;font:400 clamp(1.9rem,4vw,3.5rem)/1.05 var(--serif);text-decoration:none!important;transition:color .25s}
+.t-paper .wall small,.t-paper .trends-row small{display:block;color:var(--soft);font-size:15px;grid-column:2}
+.t-paper .wall a>img{position:absolute;right:90px;top:50%;width:170px;height:170px;border-radius:14px;object-fit:cover;transform:translateY(-50%) scale(.9) rotate(-3deg);opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:2}
+.t-paper .wall img:hover{transform:translateY(-50%) scale(.9) rotate(-3deg)}
+.t-paper .wall a:hover>img,.t-paper .wall a:focus-visible>img{opacity:1;transform:translateY(-50%) scale(1) rotate(-3deg)}
+.t-paper .wall:has(a:hover) a:not(:hover) span{color:#6b6a66}
+.calm.t-paper .wall a>img{transition:none}
+
+/* Colophon: a reading column, then each painting on its own line with a small detail. */
+.t-paper .colophon ul{list-style:none;margin:0;padding:0}
+.t-paper .colophon li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.t-paper .colophon .thumb{display:block;position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--panel)}
+.t-paper .colophon .work a{font-weight:500}
+.t-paper .colophon .prose{max-width:62ch}
+
+@media(max-width:700px){
+  .t-paper .facts4{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .t-paper main:has(>.record),.t-paper main:has(>.bigword+.record){grid-template-columns:minmax(0,1fr)}
+  .t-paper main:has(>.record) .tracks{display:none}
+  .t-paper main:has(>.record) .detail>*,.t-paper main:has(>.record) .stage,.t-paper main:has(>.record) .closer{grid-column:1}
+  .t-paper main:has(>.bigword+.record)>.record{position:static;margin-bottom:24px}
+  .t-paper .wall a,.t-paper .trends-row a{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+  .t-paper .wall a::after,.t-paper .trends-row a::after{display:none}
+  .t-paper .wall a>img{display:none}
+  .t-paper .page h1,.t-paper .title4{font-size:3.25rem}
+  .t-paper .colophon li{grid-template-columns:52px minmax(0,1fr)}.t-paper .colophon .thumb{width:52px;height:52px}
+}
+.t-paper body.fun .credit:not(#x),.t-paper main:has(>.hello:last-child)+.credit:not(#x){margin-top:0;border-radius:0}
