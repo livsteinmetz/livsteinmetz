@@ -104,7 +104,7 @@ if (typeof document !== 'undefined') {
       c.classList.toggle('turned', on);
       front.setAttribute('aria-expanded', String(on));
       back.inert = !on; front.inert = on;
-      (on ? back.querySelector('.r-open') : front).focus({ preventScroll: true });
+      (on ? back.querySelector('.r-open, .r-back') : front).focus({ preventScroll: true });
     };
     front.addEventListener('click', () => turn(true));
     back.querySelector('.r-back').addEventListener('click', () => turn(false));
