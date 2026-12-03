@@ -1,4 +1,4 @@
-:root{--night:#16161a;--panel:#202027;--frame:#2a2a33;--chalk:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--lime:#c9f24b;--coral:#ff7a6b;--lilac:#b3a7ff;--aqua:#52dccf;--sun:#ffd23f;--plate:#16161a;
+:root{--night:#1c1c1c;--panel:#252528;--frame:#2a2a2e;--chalk:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--lime:#c9f24b;--coral:#ff7a6b;--lilac:#b3a7ff;--aqua:#52dccf;--sun:#ffd23f;--plate:#1c1c1c;
 --ink:var(--chalk);--bg:var(--night);--yellow:var(--sun);--sky:#66c4ff;--pink:var(--lime);--gutter:clamp(16px,3vw,32px);
 --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"Space Mono","Courier New",monospace;color-scheme:dark}
 /* High contrast raises only the text: pure white words, lighter accents, black plates. The glow stays. */
@@ -26,7 +26,7 @@ h1,h2,h3,p{margin:0}
 .mat{background:var(--mat);padding:clamp(22px,2.6vw,36px) clamp(22px,2.4vw,32px)}
 .frame{background:var(--frame);padding:clamp(14px,1.6vw,22px);border-radius:4px}
 figure{margin:0}.cover figure,.cover figcaption{display:contents}
-.cover{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;text-decoration:none;container-type:inline-size;background:#1b1712}
+.cover{position:relative;display:block;aspect-ratio:1;overflow:hidden;text-decoration:none;container-type:inline-size;background:#1b1712}
 .cover.flat{background:var(--flat)}
 a.cover:hover{color:inherit}
 .cover[hidden]{display:none}
@@ -253,7 +253,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 /* The glow and the cues on the home page. */
 #field{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;filter:blur(7px);pointer-events:none}
-#field~*{position:relative;z-index:1}
+#field~*:not(.segments):not(.next){position:relative;z-index:1}
 .masthead .mark,.masthead nav a{background:var(--plate);padding:8px 12px;border-radius:999px}
 .mark{font-weight:600}
 .masthead nav{gap:6px}
@@ -263,7 +263,9 @@ h3.ctitle{margin:0;font-weight:inherit}
 .hero{padding:clamp(28px,4vw,48px) var(--gutter) clamp(12px,2vw,20px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}
 .statement{background:var(--plate);box-shadow:0 0 0 10px var(--plate);border-radius:2px}
 .hero .line{display:inline}
-.next{display:inline-flex;align-items:center;gap:10px;font:600 14px/1 var(--sans);color:var(--chalk);background:var(--plate);border:0;cursor:pointer;padding:6px 14px 6px 6px;border-radius:999px;flex:none}
+.next{position:fixed;left:max(var(--gutter),env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:10px;font:600 13px/1 var(--sans);color:var(--chalk);background:var(--plate);border:0;cursor:pointer;padding:5px 14px 5px 5px;border-radius:999px;transition:opacity .3s,transform .3s}
+.next.done{opacity:0;transform:translateY(12px);pointer-events:none}
+.next:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
 .next .arrow{width:38px;height:38px;border-radius:50%;background:var(--chalk);position:relative;animation:bob 2.4s ease-in-out infinite}
 .next .arrow::after{content:"";position:absolute;left:50%;top:44%;width:9px;height:9px;border:solid var(--night);border-width:0 2.5px 2.5px 0;transform:translate(-50%,-50%) rotate(45deg)}
 @keyframes bob{0%,70%,100%{transform:none}80%{transform:translateY(5px)}90%{transform:translateY(0)}}
@@ -276,7 +278,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .dots{display:flex;gap:7px;justify-content:center;margin:12px 0 0;min-height:7px}
 .dots i{width:7px;height:7px;border-radius:50%;background:#55536a;transition:background .2s,transform .2s}
 .dots i.on{background:var(--chalk);transform:scale(1.3)}
-.segments{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;gap:4px;padding:6px var(--gutter) 0;pointer-events:none}
+.segments{position:fixed;top:0;left:0;right:0;z-index:50;display:none;gap:4px;padding:6px var(--gutter) 0;pointer-events:none}
 .segments i{flex:1;height:3px;border-radius:2px;background:rgba(244,241,234,.28);overflow:hidden}
 .segments b{display:block;height:100%;background:var(--chalk);transform:scaleX(0);transform-origin:left}
 /* Lines rise in once, when they're seen. */
@@ -284,7 +286,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .hero .line.up,.rise.up{transform:none;opacity:1}
 .hero .line{display:inline}
 /* Book-jacket titles: Instrument Sans caps, one flat color measured from the painting. */
-.jt{position:absolute;left:7%;right:7%;z-index:2;margin:0;color:var(--tc,#fff);font:700 clamp(20px,13cqw,40px)/.92 var(--sans);font-stretch:85%;text-transform:uppercase;letter-spacing:-.005em;text-wrap:balance;overflow-wrap:normal;pointer-events:none}
+.jt{position:absolute;left:7%;right:7%;z-index:2;margin:0;color:var(--tc,var(--lime));font:700 10.5cqw/.94 var(--sans);font-stretch:85%;text-transform:uppercase;letter-spacing:-.005em;text-wrap:balance;overflow-wrap:normal;pointer-events:none}
 .jt.top{top:6%}.jt.bottom{bottom:6%}
 .jt.wait{visibility:hidden}
 .jt.off{position:static;display:block;color:var(--chalk);padding:10px 0 0}
@@ -328,3 +330,37 @@ h3.ctitle{margin:0;font-weight:inherit}
 @media(prefers-reduced-motion:reduce){.next .arrow,.eq i{animation:none}.hero .line,.rise{transform:none;opacity:1;transition:none}.cc{transition:none}}
 .masthead nav{order:2}.toggles{order:3}
 @media(max-width:640px){.shelf>li,.cc-li,.cards .frame{flex-basis:72vw}.masthead{gap:10px}.masthead nav a,.masthead .mark{padding:7px 9px}.masthead nav{gap:2px}.toggles{flex-basis:100%}.tog{min-height:36px;padding:8px 12px}.hint{margin-left:0}}
+/* Story segments only on phones, where the page reads like a story. */
+@media(max-width:640px){.segments{display:flex}.masthead{padding-top:22px}}
+.cc-a .cap{display:block}
+.cc-a .still.jacket{aspect-ratio:2/3}
+.cc-a .still img{width:100%;height:100%;object-fit:cover}
+.r-blurb{margin:0;font-size:11.5px;line-height:1.5}
+.scroll-cue{display:none!important}
+.hang .cover{display:block}
+/* Every cover title is the same size. In high contrast mode each line sits on solid black. */
+.hc .jt span{background:#000;color:var(--lime);-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.04em .14em}
+/* Listening trends in the dark theme: Instrument faces, chalk ink, lime for the big numbers. */
+.wrapped{color:var(--chalk)}
+.wrapped svg text{fill:var(--chalk)}
+.wrapped-head h1,.wrapped .scene-copy h2,.how-inner h2{font-family:var(--serif)!important;font-weight:400!important}
+.count,.big-num{font:700 clamp(100px,24vw,340px)/.9 var(--sans)!important;font-stretch:85%!important;color:var(--lime)!important}
+.big-num{font-size:clamp(80px,12vw,180px)!important}
+.scene-copy p,.wrapped-head .lede,#globe-song,.tracks .by{color:var(--muted)}
+.poem blockquote{font:400 clamp(38px,7vw,110px)/1.05 var(--serif);color:var(--chalk)}
+.today-words{color:var(--chalk)!important}
+#progress{display:none}
+.drop label,.wrapped button,.globe-play button,.outlinebtn,.gate button,.globe-sound{font:600 14px/1 var(--sans)!important;color:var(--chalk)!important;background:var(--panel)!important;border:1.5px solid var(--line)!important;border-radius:999px!important;padding:11px 16px!important}
+.globe-play button[aria-pressed="true"],.globe-sound[aria-pressed="true"],.gate button,.outlinebtn:hover{background:var(--chalk)!important;color:var(--night)!important;border-color:var(--chalk)!important}
+.deck-bars button{border:0!important;background:none!important;padding:0!important;border-radius:0!important}
+.gate input,.today-where input{background:var(--panel);color:var(--chalk);border:1.5px solid var(--line);border-radius:6px}
+.linkish,.textbtn,.how-inner summary{color:var(--chalk)}
+.gig-list li{border-top-color:var(--line)}.tracks li{border-bottom-color:var(--line)}
+.scrub input{accent-color:var(--lime)}
+.wrapped .plate{background:var(--plate);border-radius:8px;padding:clamp(8px,1.5vw,16px)}
+.wrapped .scene-copy,.wrapped-head,.gate,.how-inner{background:var(--plate);padding:14px 18px;border-radius:8px}
+.wrapped-head{margin:12px var(--gutter) 0;display:inline-block}
+.howto{margin:10px 0 0;text-align:center;font:500 13px/1.4 var(--sans);color:var(--muted)}
+.howto span{background:var(--plate);padding:4px 10px;border-radius:999px}
+.howto .on-touch{display:none}
+@media(hover:none){.howto .on-hover{display:none}.howto .on-touch{display:inline}}

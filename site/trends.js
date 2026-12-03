@@ -14,8 +14,8 @@ const PICKS = JSON.parse(document.getElementById('picks').textContent) || {};
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const INK = '#16246e', RED = '#c9321a';
-const RIVER = ['#e64aa6', '#66c4ff', '#ef8f35', '#16246e', '#8dbf6a', '#f6d44f', '#b15e8f', '#3aa8a0', '#c9321a', '#efa090', '#2f6b4f', '#9ab3e6', '#d98c2b', '#6c4fa3'];
+const INK = '#f4f1ea', RED = '#ff7a6b';
+const RIVER = ['#e64aa6', '#66c4ff', '#ef8f35', '#b3a7ff', '#8dbf6a', '#f6d44f', '#b15e8f', '#3aa8a0', '#ff7a6b', '#efa090', '#2f6b4f', '#9ab3e6', '#d98c2b', '#6c4fa3'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const hourName = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h}am` : `${h - 12}pm`);
 const ap = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h} a.m.` : `${h - 12} p.m.`);
@@ -136,7 +136,7 @@ function drawRiver(s, me) {
     bands += `<g class="band" data-n="${esc(s.river[k].name)}"><path fill="${RIVER[k % RIVER.length]}" d="${curve(top.map((v, i) => [x(i), y(v)]))}L${curve(base.map((v, i) => [x(i), y(v)]).reverse()).slice(1)}Z"/></g>`;
     base = top;
   });
-  const ticks = s.yearsInfo.map(({ y: yr }) => { const i = s.months.indexOf(`${yr}-01`); const at = x(Math.max(0, i)); return `<line x1="${at}" x2="${at}" y1="0" y2="${H}" stroke="#000" stroke-opacity=".12"/><text x="${at + 6}" y="${H + 26}" font-size="16">${yr}</text>`; }).join('');
+  const ticks = s.yearsInfo.map(({ y: yr }) => { const i = s.months.indexOf(`${yr}-01`); const at = x(Math.max(0, i)); return `<line x1="${at}" x2="${at}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".12"/><text x="${at + 6}" y="${H + 26}" font-size="16">${yr}</text>`; }).join('');
   $('river-plate').innerHTML = `<svg viewBox="0 -56 ${W} ${H + 92}" role="img" aria-label="Top artists by month, ${s.months[0].slice(0, 4)} to ${s.months.at(-1).slice(0, 4)}"><defs><clipPath id="river-clip"><rect id="river-reveal" x="0" y="-10" width="0" height="${H + 20}"/></clipPath></defs>${ticks}<g clip-path="url(#river-clip)">${bands}</g><line id="river-edge" y1="-10" y2="${H + 8}" stroke="${RED}" stroke-width="2"/><text id="river-label" font-size="18" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="5"></text></svg>`;
   const reveal = $('river-reveal'), edge = $('river-edge'), label = $('river-label'), groups = [...$('river-plate').querySelectorAll('.band')];
   const endOf = (yr) => { const i = s.months.lastIndexOf(s.months.filter((m) => m.startsWith(`${yr}-`)).at(-1)); return i / (N - 1); };
@@ -187,7 +187,7 @@ function drawDays(s, me) {
     const d = dateOf(s.days.start, from + i), key = `${d.getFullYear()}-${d.getMonth()}`;
     if (!(key in rowsOf)) { rowsOf[key] = Object.keys(rowsOf).length; rows += `<text x="0" y="${rowsOf[key] * cell + cell * 0.68}" font-size="15">${SHORT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</text>`; }
     const x = L + (d.getDate() - 1) * cell, y = rowsOf[key] * cell;
-    cells += `<rect class="day" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell - 3).toFixed(1)}" height="${(cell - 3).toFixed(1)}" fill="${m ? INK : '#eee'}" fill-opacity="${m ? Math.min(1, 0.15 + m / scale).toFixed(2) : 1}" style="--t:${(i / minutes.length).toFixed(4)}" data-i="${i}"/>`;
+    cells += `<rect class="day" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell - 3).toFixed(1)}" height="${(cell - 3).toFixed(1)}" fill="${m ? INK : '#2a2a2e'}" fill-opacity="${m ? Math.min(1, 0.15 + m / scale).toFixed(2) : 1}" style="--t:${(i / minutes.length).toFixed(4)}" data-i="${i}"/>`;
   });
   let run = 0, best = { start: 0, len: 0 };
   minutes.forEach((m, i) => { run = m >= 1 ? run + 1 : 0; if (run > best.len) best = { start: i - run + 1, len: run }; });
@@ -240,9 +240,9 @@ function drawSeasons(s, me) {
   const peak = Math.max(...ys.flatMap((y) => per[y]), 1), x = (m) => L + (m / 11) * (W - L - 20);
   const ridges = ys.map((y, k) => {
     const base = 70 + k * row, from = k === 0 ? firstM : 0, to = k === ys.length - 1 ? lastM : 11, pts = per[y].map((v, m) => [x(m), base - (v / peak) * row * 0.92]).slice(from, to + 1);
-    return `<g class="ridge" data-k="${k}"><line x1="${L}" x2="${W - 20}" y1="${base}" y2="${base}" stroke="#000" stroke-opacity=".15"/><path d="${curve(pts)}L${x(to)},${base}L${x(from)},${base}Z" fill="${INK}" fill-opacity=".14"/><path d="${curve(pts)}" fill="none" stroke="${INK}" stroke-width="2.4"/><text x="0" y="${base - 6}" font-size="15">${y}</text></g>`;
+    return `<g class="ridge" data-k="${k}"><line x1="${L}" x2="${W - 20}" y1="${base}" y2="${base}" stroke="#fff" stroke-opacity=".15"/><path d="${curve(pts)}L${x(to)},${base}L${x(from)},${base}Z" fill="${INK}" fill-opacity=".14"/><path d="${curve(pts)}" fill="none" stroke="${INK}" stroke-width="2.4"/><text x="0" y="${base - 6}" font-size="15">${y}</text></g>`;
   }).join('');
-  const marks = SHORT.map((m, i) => `<text x="${x(i)}" y="${H - 6}" font-size="13" fill="#666" text-anchor="middle">${m}</text>`).join('');
+  const marks = SHORT.map((m, i) => `<text x="${x(i)}" y="${H - 6}" font-size="13" fill="#bdbac9" text-anchor="middle">${m}</text>`).join('');
   $('rings').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours of music by month, one line per year">${ridges}${marks}<rect id="season-band" y="0" height="${H - 24}" fill="${RED}" fill-opacity=".08"/></svg>`;
   const full = ys.filter((y) => per[y].every((v) => v > 0));
   const fallWins = full.filter((y) => per[y].slice(9).reduce((a, b) => a + b, 0) > per[y].slice(5, 8).reduce((a, b) => a + b, 0));
@@ -273,7 +273,7 @@ function drawWeather(s, me) {
   const COL = { rain: '#2f7fd1', snow: '#9ab3e6', hot: RED, cold: INK, mild: '#999' };
   const dots = days.map((d) => `<circle class="w-${d.kind}" cx="${(x(d.f) + ((d.i * 7919) % 9) - 4).toFixed(1)}" cy="${y(d.m).toFixed(1)}" r="3.6" fill="${COL[d.kind]}" fill-opacity=".7"/>`).join('');
   const axis = Array.from({ length: (hi - lo) / 10 + 1 }, (_, k) => lo + k * 10).map((f) => `<text x="${x(f)}" y="${H + 22}" font-size="14" text-anchor="middle">${f}°F</text>`).join('');
-  const hours = [1, 2, 4, 6].filter((h) => h * 60 < cap).map((h) => `<line x1="${L}" x2="${W}" y1="${y(h * 60)}" y2="${y(h * 60)}" stroke="#000" stroke-opacity=".08"/><text x="0" y="${y(h * 60) + 5}" font-size="13" fill="#666">${h}h</text>`).join('');
+  const hours = [1, 2, 4, 6].filter((h) => h * 60 < cap).map((h) => `<line x1="${L}" x2="${W}" y1="${y(h * 60)}" y2="${y(h * 60)}" stroke="#fff" stroke-opacity=".08"/><text x="0" y="${y(h * 60) + 5}" font-size="13" fill="#bdbac9">${h}h</text>`).join('');
   $('weather-plate').innerHTML = `<svg viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Each day of listening, by that day's high temperature" data-focus="all">${hours}${axis}${dots}</svg>`;
   const by = (k) => days.filter((d) => d.kind === k), mean = (a) => avg(a.map((d) => d.m));
   const all = mean(days), dry = mean(days.filter((d) => d.kind !== 'rain' && d.kind !== 'snow'));
@@ -395,8 +395,8 @@ function drawGlobe(s, me) {
     if (canvas.width !== Math.round(size * dpr)) { canvas.width = canvas.height = Math.round(size * dpr); canvas.style.width = canvas.style.height = `${size}px`; }
     const R = size * dpr * 0.46, c = size * dpr / 2;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.fillStyle = '#eef2f9'; ctx.fill();
-    ctx.strokeStyle = 'rgba(22,36,110,.12)'; ctx.lineWidth = dpr;
+    ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.fillStyle = '#252528'; ctx.fill();
+    ctx.strokeStyle = 'rgba(244,241,234,.14)'; ctx.lineWidth = dpr;
     for (let lo = -180; lo < 180; lo += 30) { ctx.beginPath(); for (let la = -90; la <= 90; la += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
     for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); for (let lo = -180; lo <= 180; lo += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
     ctx.fillStyle = INK;

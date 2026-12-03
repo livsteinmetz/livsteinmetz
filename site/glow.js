@@ -15,31 +15,16 @@ cBtn?.addEventListener('click', () => { root.classList.toggle('hc'); save('contr
 showToggles();
 
 // The glow: a low-resolution heat map, blurred, in stepped bands of color. Its shape changes as you scroll
-// (rings, a corner sweep, a swirl from the side, drifting spots), and its colors come from the paintings in
-// whichever section is nearest the middle of the screen. The paintings themselves are never recolored.
+// (rings, a corner sweep, a swirl from the side, drifting spots). The bands are muted on purpose, so they sit
+// next to any painting or album cover without fighting it: two sets, sampled by eye from a reference
+// recording, alternating section by section.
 const cv = document.getElementById('field');
-const NIGHT = [22, 22, 26];
-const DEFAULT = [NIGHT, [44, 24, 110], [91, 61, 245], [69, 140, 240], [82, 220, 207], [120, 220, 110], [201, 242, 75], [255, 210, 63], [255, 122, 107], [255, 214, 224]];
-let steps = DEFAULT.map((c) => c.slice()), target = DEFAULT;
-const palettes = new Map(), pools = new Map();
-const hsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l]; };
-const rgb = ([h, s, l]) => { const f = (n) => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
-// Hues from the paintings, sorted, then laid out from dark to light so the bands read as heat.
-const paletteFrom = (px) => {
-  const hues = px.map(hsl).filter(([, s, l]) => s > 0.18 && l > 0.08 && l < 0.92).sort((a, b) => a[0] - b[0]);
-  if (hues.length < 24) return null;
-  const pal = [NIGHT];
-  for (let i = 0; i < 9; i++) { const [h, s] = hues[Math.floor(((i + 0.5) / 9) * hues.length)]; pal.push(rgb([h, Math.min(1, 0.7 + s * 0.5), 0.26 + i * 0.07])); }
-  return pal;
-};
-document.addEventListener('jacket', (e) => {
-  const sec = e.detail.section;
-  if (!sec) return;
-  const pool = (pools.get(sec) || []).concat(e.detail.px);
-  pools.set(sec, pool);
-  const pal = paletteFrom(pool);
-  if (pal) palettes.set(sec, pal);
-});
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const SETS = [
+  ['#1c1c1c', '#2e2558', '#392d80', '#5147cd', '#6685d0', '#4a97f5', '#70d7e3', '#577a1e', '#aac460', '#e9e6c4'],
+  ['#1c1c1c', '#5e2528', '#8f393a', '#c53528', '#be826b', '#2190c3', '#70d7e3', '#1ba69d', '#a8def1', '#e9e6c4'],
+].map((set) => set.map(hex));
+let steps = SETS[0].map((c) => c.slice()), target = SETS[0];
 
 const ring = (d, t, sp) => Math.max(0, 1 - d * 2.3) * (0.55 + 0.45 * Math.sin(d * 30 - t * sp));
 const shapes = [
@@ -53,13 +38,13 @@ if (cv) {
   const cx = cv.getContext('2d'), FW = 96, FH = 160;
   cv.width = FW; cv.height = FH;
   const img = cx.createImageData(FW, FH);
-  const sections = [...document.querySelectorAll('section.side')];
+  const sections = [...document.querySelectorAll('#story > header, #story > section, #deck > section')];
   let t0 = performance.now(), t = 0, queued = false;
   const aim = () => {
-    let best = null, bd = Infinity;
-    for (const s of sections) { const r = s.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); if (d < bd && palettes.has(s)) { bd = d; best = palettes.get(s); } }
-    target = best || DEFAULT;
-    steps = steps.map((c, i) => c.map((v, j) => v + (target[i][j] - v) * 0.08));
+    let best = 0, bd = Infinity;
+    sections.forEach((sec, i) => { const r = sec.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); if (d < bd) { bd = d; best = i; } });
+    target = SETS[best % SETS.length];
+    steps = steps.map((c, i) => c.map((v, j) => v + (target[i][j] - v) * 0.06));
   };
   frame = (now = performance.now()) => {
     queued = false;
@@ -81,7 +66,6 @@ if (cv) {
   const nudge = () => { if (calm() && !queued) { queued = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', nudge, { passive: true });
   addEventListener('resize', nudge);
-  document.addEventListener('jacket', nudge);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !calm()) requestAnimationFrame(frame); });
   requestAnimationFrame(frame);
 }
@@ -101,10 +85,16 @@ if (bar) {
   paint();
 }
 
-// Keep scrolling: jumps to the first shelf.
-document.getElementById('next')?.addEventListener('click', () => {
-  document.querySelector('section.side')?.scrollIntoView({ behavior: calm() || reduce.matches ? 'auto' : 'smooth' });
-});
+// Keep scrolling sits at the bottom of the screen and steps to the next section, then steps aside at the end.
+const next = document.getElementById('next');
+if (next) {
+  const stops = [...document.querySelectorAll('#story > section, #deck > section, #story > .scene')];
+  const ahead = () => stops.find((el) => el.getBoundingClientRect().top > innerHeight * 0.25);
+  const check = () => { next.classList.toggle('done', !ahead() || innerHeight + scrollY >= document.documentElement.scrollHeight - 40); };
+  next.addEventListener('click', () => { ahead()?.scrollIntoView({ behavior: calm() || reduce.matches ? 'auto' : 'smooth', block: 'start' }); });
+  addEventListener('scroll', () => requestAnimationFrame(check), { passive: true });
+  check();
+}
 
 // Swipe hint and dots, only on shelves that run past the screen.
 document.querySelectorAll('section.side').forEach((sec) => {
