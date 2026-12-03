@@ -281,3 +281,21 @@ html.t-paper:has(body.fun){background:#0d0d0d}
 body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
 /* A cover with no painting is only its title, so paper keeps the title on it. */
 .t-paper .cover.flat .jt{display:block!important}
+/* In the dark band the pills turn chalk on hover, so their words turn black. */
+.t-paper #on-the-wall,.t-paper #on-the-wall~.side{--bg:#0d0d0d}
+@media(hover:hover){.t-paper #on-the-wall .shelf>li:hover .tag,.t-paper #on-the-wall~.side .shelf>li:hover .tag{background:#f3f2ee;color:#0d0d0d}}
+/* Project pages: screenshots, video and the deep zoom sit on the paper like the cards do. */
+.t-paper main:has(>.record) .shot{background:none;margin:28px 0 0}
+.t-paper main:has(>.record) .shot img,.t-paper main:has(>.record) .shot video{border-radius:14px}
+.t-paper main:has(>.record) .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:28px 14px;margin:28px 0 0;align-items:start}
+.t-paper main:has(>.record) .gallery figure.tall{max-width:none}
+.t-paper main:has(>.record) .gallery img,.t-paper main:has(>.record) .gallery video{border-radius:14px;background:var(--panel)}
+.t-paper main:has(>.record) .gallery figcaption{color:var(--soft);font-size:.9375rem;margin-top:10px;line-height:1.3}
+.t-paper main:has(>.record) .closer{background:none;color:var(--ink);margin:44px 0 clamp(60px,8vw,100px)}
+.t-paper main:has(>.record) .closer p{color:var(--soft);font-size:.9375rem;margin:0 0 12px}
+.t-paper main:has(>.record) .closer p i{color:var(--ink)}
+.t-paper main:has(>.record) .closer a{color:var(--ink)}
+.t-paper main:has(>.record) .viewer{height:min(70vh,640px);border-radius:14px;overflow:hidden;background:#0d0d0d}
+.t-paper .meta:not(#x){grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:0 20px}
+.t-paper .meta dt{grid-column:1;margin:0;padding:12px 0}
+.t-paper .meta dd:not(#x){grid-column:2;margin:0;padding:10px 0 12px;border-top:1px solid var(--line)}
