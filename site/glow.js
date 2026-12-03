@@ -51,6 +51,8 @@ if (cv) {
   };
   frame = (now = performance.now()) => {
     queued = false;
+    // Other looks have no glow, so it rests until the die brings it back.
+    if (root.classList.contains('t-paper') || root.classList.contains('t-wall')) { setTimeout(() => requestAnimationFrame(frame), 600); return; }
     if (!calm()) t = (now - t0) / 1000; else t0 = now - t * 1000;
     const h = root, prog = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * (shapes.length - 1);
     const i0 = Math.min(shapes.length - 1, Math.floor(prog)), i1 = Math.min(shapes.length - 1, i0 + 1), mix = prog - i0;
@@ -145,12 +147,3 @@ document.querySelectorAll('.howto').forEach((tip) => {
   shelf.addEventListener('pointerdown', hide);
 });
 
-// The die: a quick roll, then the other version of the site, remembered for next time.
-document.getElementById('roll')?.addEventListener('click', (e) => {
-  const die = e.currentTarget;
-  const next = Math.random() < 0.5 ? 'v2' : 'v4';
-  try { localStorage.setItem('version', next); } catch (err) { /* storage blocked, the roll still works once */ }
-  const go = () => { location.href = next === 'v4' ? '/v4/' : `/v2${location.pathname === '/' ? '/' : location.pathname}`; };
-  if (calm() || reduce.matches) return go();
-  die.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(380deg) scale(1.25)' }, { transform: 'rotate(720deg) scale(1)' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(go);
-});

@@ -1,0 +1,134 @@
+// The looks: the bead under the pills, the big name, the phone menu, the sketchbook marks, and the die that
+// throws itself into the middle of the page and opens a new look from where it lands.
+import { marks } from './ink.js';
+
+const root = document.documentElement;
+const LOOKS = ['', 'paper', 'wall'];
+const trends = location.pathname.startsWith('/listening/trends');
+const current = () => LOOKS.find((l) => l && root.classList.contains(`t-${l}`)) || '';
+const still = () => root.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// The bead slides to whichever pill you point at, and fades when you leave the group.
+document.querySelectorAll('.masthead nav, .masthead .toggles').forEach((g) => {
+  const bead = g.querySelector('.bead');
+  if (!bead) return;
+  g.querySelectorAll('a, .tog').forEach((p) => p.addEventListener('pointerenter', () => {
+    Object.assign(bead.style, { width: `${p.offsetWidth}px`, height: `${p.offsetHeight}px`, transform: `translate(${p.offsetLeft}px,${p.offsetTop}px)`, opacity: 1 });
+  }));
+  g.addEventListener('pointerleave', () => { bead.style.opacity = 0; });
+});
+
+// The big name fills the width of the page. Once it scrolls away, a small one shows in the bar.
+const bar = document.querySelector('.masthead'), big = document.querySelector('.bigname'), bigSpan = big?.querySelector('span');
+const fit = () => {
+  if (!big || !big.offsetParent) return;
+  big.style.fontSize = '100px';
+  const room = big.clientWidth - parseFloat(getComputedStyle(big).paddingLeft) * 2;
+  big.style.fontSize = `${(100 * room) / bigSpan.scrollWidth}px`;
+};
+const tuck = () => bar?.classList.toggle('small', !big || !big.offsetParent || big.getBoundingClientRect().bottom < bar.offsetHeight);
+document.fonts.ready.then(() => { fit(); tuck(); });
+addEventListener('resize', () => { fit(); tuck(); });
+addEventListener('scroll', () => requestAnimationFrame(tuck), { passive: true });
+
+// The phone menu. Its buttons press the real ones in the bar and copy what they say.
+const menuBtn = document.getElementById('site-menu-btn'), menu = document.getElementById('site-menu');
+const syncTools = () => menu?.querySelectorAll('[data-proxy]').forEach((b) => {
+  const real = document.getElementById(b.dataset.proxy);
+  if (real && b.dataset.proxy !== 'roll') { b.textContent = real.textContent; b.setAttribute('aria-pressed', real.getAttribute('aria-pressed')); }
+});
+const setMenu = (open) => {
+  if (!menu) return;
+  menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (open) { syncTools(); menu.querySelector('a').focus({ preventScroll: true }); }
+};
+menuBtn?.addEventListener('click', () => setMenu(menu.hidden));
+menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+menu?.querySelectorAll('[data-proxy]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.proxy === 'roll') { setMenu(false); roll(menuBtn); return; }
+  document.getElementById(b.dataset.proxy)?.click(); syncTools();
+}));
+matchMedia('(min-width: 701px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+
+// Ink marks belong to the wall look.
+const apply = (look) => {
+  LOOKS.forEach((l) => l && root.classList.toggle(`t-${l}`, l === look && !trends));
+  try { if (look) localStorage.setItem('theme', look); else localStorage.removeItem('theme'); } catch (e) { /* storage blocked, the look lasts for this page */ }
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', root.classList.contains('t-paper') ? '#f3f2ee' : root.classList.contains('t-wall') ? '#ffffff' : '#16161a');
+  marks(root.classList.contains('t-wall'));
+  requestAnimationFrame(() => { fit(); tuck(); });
+};
+marks(root.classList.contains('t-wall'));
+
+const toast = (text) => {
+  document.querySelector('.die-toast')?.remove();
+  const t = Object.assign(document.createElement('p'), { className: 'die-toast', textContent: text });
+  t.setAttribute('role', 'status');
+  document.body.append(t);
+  setTimeout(() => t.classList.add('gone'), 2600);
+  setTimeout(() => t.remove(), 3200);
+};
+
+// Pips for each face of the die, on a three by three grid.
+const PIPS = [[5], [1, 9], [1, 5, 9], [1, 3, 7, 9], [1, 3, 5, 7, 9], [1, 3, 4, 6, 7, 9]];
+const face = (n) => `<i>${Array.from({ length: 9 }, (_, k) => (PIPS[n - 1].includes(k + 1) ? `<b style="grid-area:${Math.floor(k / 3) + 1}/${(k % 3) + 1}"></b>` : '')).join('')}</i>`;
+// Which way the cube faces when each number lands on top, toward the viewer.
+const REST = { 1: [0, 0], 2: [90, 0], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [0, 180] };
+
+let busy = false;
+async function roll(from) {
+  if (busy) return;
+  const others = LOOKS.filter((l) => l !== current());
+  const next = others[Math.floor(Math.random() * others.length)];
+  const words = 'A new look. Roll again anytime.';
+  if (trends) { apply(next); toast('A new look for the rest of the site.'); return; }
+  if (still() || !document.startViewTransition) { apply(next); toast(words); return; }
+  busy = true;
+
+  const r = from.getBoundingClientRect(), size = 72;
+  const sx = r.left + r.width / 2 - size / 2, sy = r.top + r.height / 2 - size / 2;
+  const ex = innerWidth / 2 - size / 2, ey = innerHeight / 2 - size / 2;
+  const n = 1 + Math.floor(Math.random() * 6);
+  const wrap = document.createElement('div');
+  wrap.className = 'die-throw'; wrap.setAttribute('aria-hidden', 'true');
+  wrap.innerHTML = `<div class="die-cube">${[1, 6, 3, 4, 5, 2].map(face).join('')}</div>`;
+  const shadow = Object.assign(document.createElement('div'), { className: 'die-shadow' });
+  document.body.append(shadow, wrap);
+  const cube = wrap.firstChild;
+
+  // An arc from the button to the middle: up, over, two bounces, then still.
+  const lift = Math.min(innerHeight * 0.28, 220);
+  const path = [0, 0.45, 0.72, 0.86, 1].map((t, i) => {
+    const x = sx + (ex - sx) * Math.min(1, t * 1.05), drop = [0, -lift, -lift * 0.22, -lift * 0.06, 0][i];
+    const y = sy + (ey - sy) * t + drop;
+    return { transform: `translate(${x}px,${y}px) scale(${[0.5, 1.35, 1.15, 1.1, 1.1][i]})`, offset: t };
+  });
+  const flight = wrap.animate(path, { duration: 1100, easing: 'cubic-bezier(.25,.6,.35,1)', fill: 'forwards' });
+  cube.animate([
+    { transform: 'rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
+    { transform: `rotateX(${720 + REST[n][0] + 25}deg) rotateY(${720 + REST[n][1] + 30}deg) rotateZ(40deg)`, offset: 0.7 },
+    { transform: `rotateX(${720 + REST[n][0]}deg) rotateY(${720 + REST[n][1]}deg) rotateZ(0deg)` },
+  ], { duration: 1100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  shadow.animate([
+    { opacity: 0, transform: `translate(${ex - 4}px,${ey + size * 0.95}px) scale(.3)` },
+    { opacity: 0.15, transform: `translate(${ex - 4}px,${ey + size * 0.95}px) scale(.6)`, offset: 0.45 },
+    { opacity: 0.5, transform: `translate(${ex - 4}px,${ey + size * 0.95}px) scale(1)` },
+  ], { duration: 1100, fill: 'forwards' });
+  await flight.finished;
+  await new Promise((res) => setTimeout(res, 220));
+
+  // The new look opens in a circle from the die, and the die goes with the old one.
+  root.classList.add('vt-die');
+  const t = document.startViewTransition(() => { wrap.remove(); shadow.remove(); apply(next); });
+  await t.ready;
+  const cx = innerWidth / 2, cy = innerHeight / 2, rad = Math.hypot(cx, cy);
+  const open = root.animate({ clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${rad}px at ${cx}px ${cy}px)`] }, { duration: 850, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
+  await open.finished.catch(() => {});
+  await t.finished.catch(() => {});
+  root.classList.remove('vt-die');
+  busy = false;
+  toast(words);
+}
+document.getElementById('roll')?.addEventListener('click', (e) => roll(e.currentTarget));

@@ -1,0 +1,159 @@
+/* Three looks over the same page. The default is dark with the glow. Paper is light with pills, cards in a grid,
+   and a dark band from Looking down. Wall is a white sketchbook with colored mats and hand-drawn marks.
+   The die on every page swaps between them. Content, menu and fonts never change, only the look. */
+
+/* Tags, captions and the big name belong to paper; the dark look keeps its titles on the covers. */
+.tags,.cap4,.bigname{display:none}
+.masthead .bead{display:none}
+
+/* The phone menu, shared by every look: a button in the bar, then one big list over the page. */
+.site-menu-btn{display:none}
+.site-menu{position:fixed;inset:0;z-index:60;background:var(--bg);color:var(--ink);padding:88px var(--gutter) 28px;display:flex;flex-direction:column;justify-content:space-between;overflow:auto}
+.site-menu[hidden]{display:none}
+.site-menu ol{list-style:none;margin:0;padding:0}
+.site-menu li{border-bottom:1px solid var(--line);opacity:0;transform:translateY(10px);animation:menu-in .45s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 45ms)}
+.site-menu a{display:flex;align-items:center;justify-content:space-between;padding:10px 0;font:400 clamp(2rem,9vw,2.6rem)/1.1 var(--sans);letter-spacing:-.01em;text-decoration:none;color:inherit}
+.site-menu-tools,.site-menu .menu-tools{display:flex;flex-wrap:wrap;gap:8px;padding-top:24px}
+@keyframes menu-in{to{opacity:1;transform:none}}
+.calm .site-menu li{animation:none;opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.site-menu li{animation:none;opacity:1;transform:none}}
+@media(max-width:700px){
+  .masthead{position:sticky;top:0;z-index:61;flex-wrap:nowrap;align-items:center;padding:14px var(--gutter);background:var(--bg)}
+  .masthead nav,.masthead .toggles{display:none}
+  .masthead .mark{margin-right:auto}
+  .site-menu-btn{display:grid;gap:5px;align-content:center;justify-items:end;width:44px;height:44px;margin-right:-8px;padding:0;background:none;border:0;cursor:pointer;color:var(--ink)}
+  .site-menu-btn span{display:block;width:26px;height:1.5px;background:currentColor;transition:transform .3s,opacity .2s}
+  .site-menu-btn[aria-expanded=true] span:nth-child(1){transform:translateY(6.5px) rotate(45deg)}
+  .site-menu-btn[aria-expanded=true] span:nth-child(2){opacity:0}
+  .site-menu-btn[aria-expanded=true] span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg)}
+  html:not(.t-paper):not(.t-wall) .masthead{background:transparent}
+  html:not(.t-paper):not(.t-wall) .masthead .mark{background:var(--plate)}
+  html:not(.t-paper):not(.t-wall) .site-menu-btn{background:var(--plate);border-radius:999px;width:44px;margin-right:-4px;justify-items:center}
+  html:not(.t-paper):not(.t-wall) .site-menu{background:var(--night)}
+}
+
+/* The die: a cube thrown to the middle of the page, then the new look opens out from where it lands. */
+.die-throw{position:fixed;left:0;top:0;z-index:100;width:72px;height:72px;perspective:500px;pointer-events:none}
+.die-cube{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.die-cube i{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:11px;background:#f4f1ea;border:1.5px solid #1c1c1c;border-radius:14px;backface-visibility:hidden}
+.die-cube i b{width:12px;height:12px;border-radius:50%;background:#1c1c1c;place-self:center}
+.die-cube i:nth-child(1){transform:translateZ(36px)}
+.die-cube i:nth-child(2){transform:rotateY(180deg) translateZ(36px)}
+.die-cube i:nth-child(3){transform:rotateY(90deg) translateZ(36px)}
+.die-cube i:nth-child(4){transform:rotateY(-90deg) translateZ(36px)}
+.die-cube i:nth-child(5){transform:rotateX(90deg) translateZ(36px)}
+.die-cube i:nth-child(6){transform:rotateX(-90deg) translateZ(36px)}
+.die-shadow{position:fixed;z-index:99;width:80px;height:14px;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(6px);pointer-events:none;opacity:0}
+html.vt-die::view-transition-old(root),html.vt-die::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-die::view-transition-new(root){z-index:2}
+.die-toast{position:fixed;left:50%;bottom:24px;z-index:70;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:600 14px/1.2 var(--sans);padding:12px 18px;border-radius:999px;transition:opacity .5s;white-space:nowrap}
+.die-toast.gone{opacity:0}
+
+/* The glow, the grain, story segments and the scroll nudge belong to the dark look only. */
+.t-paper #field,.t-paper .grain,.t-paper .segments,.t-paper .next,
+.t-wall #field,.t-wall .grain,.t-wall .segments,.t-wall .next{display:none!important}
+
+/* ------- Paper ------- */
+.t-paper{--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#6b6a66;--line:#d6d4ce;--panel:#dedcd6;--frame:transparent;--plate:transparent;--pink:#0d0d0d;--hi:#0d0d0d;--soft:#6b6a66;color-scheme:light}
+.t-paper.hc{--muted:#262626;--soft:#262626;--line:#8d8b86}
+.t-paper :focus-visible{outline-color:#c4532f}
+.t-paper body{background:var(--bg);font-size:1.0625rem}
+.t-paper a:hover{color:inherit}
+.t-paper .masthead{position:sticky;top:0;z-index:20;padding:14px var(--gutter);background:var(--bg);gap:6px 10px}
+.t-paper .masthead .mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);padding:0;font:700 15px/1 var(--sans);letter-spacing:-.01em;text-transform:uppercase;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.t-paper .masthead.small .mark{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
+.t-paper .masthead nav,.t-paper .masthead .toggles{position:relative;display:flex;gap:6px}
+.t-paper .masthead nav a,.t-paper .tog{position:relative;z-index:1;display:inline-flex;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);background:var(--panel);border:0;border-radius:999px;padding:10px 14px;min-height:36px;transition:color .25s,background .25s;text-decoration:none}
+.t-paper .masthead nav a[aria-current]{background:var(--ink);color:var(--bg)}
+.t-paper .tog[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.t-paper .tog.die{width:auto;padding:8px 10px}
+.t-paper .masthead .bead{display:block;position:absolute;z-index:0;left:0;top:0;border-radius:999px;background:var(--ink);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),width .35s cubic-bezier(.2,.8,.2,1),opacity .2s;pointer-events:none}
+@media(hover:hover){.t-paper .masthead nav a:hover,.t-paper .masthead .tog:hover{background:transparent;color:var(--bg)}}
+.t-paper .bigname{display:block;margin:0;padding:4px var(--gutter) 0;font:700 1px/.82 var(--sans);letter-spacing:-.045em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+.t-paper .bigname span{display:inline-block}
+.t-paper .hero{padding:clamp(28px,4vw,48px) var(--gutter) 0}
+.t-paper .statement{background:none;padding:0;font-size:clamp(1.8rem,3.6vw,3.25rem);line-height:1.05;max-width:19em}
+.t-paper .side{padding:clamp(48px,6vw,80px) var(--gutter) 0}
+.t-paper .sidehead{margin:0 0 20px}
+.t-paper .sidehead h2{background:none;box-shadow:none;padding:0;font-size:clamp(2.2rem,4.2vw,3.5rem)}
+.t-paper .hint,.t-paper .howto,.t-paper .dots,.t-paper .jt{display:none!important}
+.t-paper .shelf{transform:none!important;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:30px 14px;overflow:visible;padding:0}
+.t-paper .shelf>li,.t-paper .cc-li,.t-paper .cards .frame{flex:none;min-width:0;background:none;padding:0;border-radius:0;transition:opacity .3s}
+@media(hover:hover){.t-paper .shelf:has(>li:hover)>li:not(:hover){opacity:.45}}
+.t-paper .cover,.t-paper .still,.t-paper .cc-a{border-radius:14px;overflow:hidden}
+.t-paper .cc-a{background:none;padding:0;border:0;color:inherit}
+.t-paper .cc-a .cap,.t-paper .hang .cap{display:none}
+.t-paper .tags{display:block;min-height:27px}
+.t-paper .tag{display:inline-block;font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 10px;margin:0 6px 10px 0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top;transition:background .25s,color .25s}
+.t-paper .shelf>li:hover .tag{background:var(--ink);color:var(--bg)}
+.t-paper .cap4{display:block;margin:12px 0 0;line-height:1.3}
+.t-paper .cap4 b{font-weight:500}.t-paper .cap4 span{color:var(--soft)}
+/* The dark band, from Looking to the bottom of the page. */
+.t-paper #on-the-wall,.t-paper #on-the-wall~.side,.t-paper .credit{--ink:#f3f2ee;--chalk:#f3f2ee;--night:#0d0d0d;--muted:#8d8b86;--soft:#8d8b86;--panel:#2b2b2b;--line:#2b2b2b;background:#0d0d0d;color:var(--ink)}
+.t-paper #on-the-wall{margin-top:clamp(60px,8vw,110px);border-radius:28px 28px 0 0}
+.t-paper #on-the-wall .tag,.t-paper #on-the-wall~.side .tag{color:#c9c7c0}
+.t-paper #on-the-wall~.side:last-of-type{padding-bottom:clamp(60px,8vw,100px)}
+.t-paper .credit{margin:0;padding:24px var(--gutter) 40px;border-top:1px solid #2b2b2b}
+.t-paper .credit p{background:none;padding:0;color:#8d8b86}
+.t-paper .credit a{color:#f3f2ee}
+.t-paper main:not(:has(#story)) + .credit{margin-top:clamp(60px,8vw,110px);border-radius:28px 28px 0 0}
+.t-paper .lookbox{--night:#0d0d0d;--chalk:#f3f2ee;--muted:#8d8b86}
+@media(max-width:700px){
+  .t-paper .bigname{display:none}
+  .t-paper .masthead .mark,.t-paper .masthead.small .mark{position:static;transform:none;opacity:1;pointer-events:auto}
+  .t-paper .shelf{grid-template-columns:1fr;gap:34px}
+  .t-paper .statement{font-size:2.1rem}
+  .t-paper .hero{padding-top:18px}
+}
+
+/* ------- Wall ------- */
+.t-wall{--bg:#fff;--ink:#16246e;--chalk:#16246e;--night:#fff;--muted:#3d4a8c;--line:#16246e;--panel:#fff;--plate:transparent;--pink:#c9321a;--hi:#c9321a;color-scheme:light}
+.t-wall.hc{--ink:#000;--chalk:#000;--muted:#000;--line:#000}
+.t-wall body{background:#fff}
+.t-wall .masthead{padding:24px var(--gutter) 0;gap:10px 22px}
+.t-wall .masthead .mark,.t-wall .masthead nav a{background:none;padding:0;border-radius:0;font-weight:500}
+.t-wall .masthead nav a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.t-wall .tog{background:none;border:0;border-radius:0;padding:4px 0;min-height:32px;color:var(--ink);font:500 15px/1 var(--sans);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.t-wall .tog[aria-pressed=true]{background:none;color:var(--ink);text-decoration-thickness:2.5px}
+.t-wall .toggles{gap:16px}
+.t-wall .tog.die{width:auto;text-decoration:none}
+.t-wall .hero{padding:clamp(40px,7vw,72px) var(--gutter) clamp(20px,3vw,36px)}
+.t-wall .statement{background:none;padding:0;position:relative}
+.t-wall .hero .line{position:relative}
+.t-wall .sidehead h2{background:none;box-shadow:none;padding:0;position:relative}
+.t-wall .sidehead{margin-bottom:18px}
+.t-wall .hint{background:none;padding:0;color:var(--muted)}
+.t-wall .dots{display:none}
+.t-wall .shelf{scrollbar-width:thin;scrollbar-color:var(--ink) transparent;gap:12px}
+.t-wall .shelf>li,.t-wall .cards .frame,.t-wall .cc-li{--mat:#fff27a;background:var(--mat);border-radius:0;padding:clamp(18px,2.2vw,30px)}
+.t-wall .shelf>li:nth-child(6n+2){--mat:#66c4ff}
+.t-wall .shelf>li:nth-child(6n+3){--mat:#efb4f7}
+.t-wall .shelf>li:nth-child(6n+4){--mat:#ef8f35}
+.t-wall .shelf>li:nth-child(6n+5){--mat:#efa090}
+.t-wall .shelf>li:nth-child(6n){--mat:#d9534a}
+.t-wall .side:nth-of-type(even) .shelf>li{--mat:#66c4ff}
+.t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n+2){--mat:#efb4f7}
+.t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n+3){--mat:#fff27a}
+.t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n+4){--mat:#efa090}
+.t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n+5){--mat:#d9534a}
+.t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n){--mat:#ef8f35}
+.t-wall .cc-a{color:#16246e}
+.t-wall .cc-a .cap,.t-wall .hang .cap{color:#16246e}
+.t-wall .credit p{background:none}
+.t-wall .lookbox{--night:#fff;--chalk:#16246e;--muted:#3d4a8c}
+.t-wall .lb-close{background:#16246e;color:#fff}
+.t-wall .ink-o{padding:0 .22em;white-space:nowrap}
+svg.ink{position:absolute;overflow:visible;pointer-events:none;z-index:3}
+svg.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
+svg.ink.draw path{animation:ink 1s cubic-bezier(.4,.1,.2,1) forwards}
+svg.ink.draw path:nth-child(even){animation-delay:.2s}
+svg.ink.drawn path{stroke-dashoffset:0}
+@keyframes ink{to{stroke-dashoffset:0}}
+html:not(.t-wall) svg.ink{display:none}
+.t-wall.hc svg.ink path{stroke:#000}
+@media(max-width:700px){.t-wall .masthead{padding:14px var(--gutter);background:#fff}}
+/* The glow's layering rule would otherwise pull these back into the page flow. */
+@media(max-width:700px){
+  .t-paper .masthead nav,.t-paper .masthead .toggles{display:none}
+  .t-paper .masthead{justify-content:space-between}
+}
