@@ -398,3 +398,6 @@ h3.ctitle{margin:0;font-weight:inherit}
 .lb-how{display:block;text-align:center;color:var(--muted);font-size:13px;padding:0 var(--gutter) 14px}
 .lb-close{position:absolute;top:16px;right:16px;z-index:5;font:600 14px/1 var(--sans);color:var(--night);background:var(--chalk);border:0;border-radius:999px;padding:11px 16px;cursor:pointer}
 .lb-close:focus-visible{outline:3px solid var(--hi);outline-offset:3px}
+/* Every tile on every shelf is the same square: covers, books, paintings on the wall, playlists. */
+.still,.still.jacket,.cc-a .still.jacket,.still.sleeve,.cc-a .sleeve img,.cover{aspect-ratio:1}
+.jacket img{object-position:50% 20%}
