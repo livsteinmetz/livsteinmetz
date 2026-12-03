@@ -117,10 +117,6 @@
   "short": "A portal, digital cards, and renewals",
   "role": "Product, UX/UI design, and front-end development",
   "org": "Barnes Foundation",
-  "media": {
-   "image": "member",
-   "alt": "The Barnes member portal"
-  },
   "stack": "TypeScript, ACME, Salesforce",
   "body": [
    "The member portal started as a contactless option when we reopened after the pandemic: buy tickets, show your card, see offerings, review benefits, and get updates.",
