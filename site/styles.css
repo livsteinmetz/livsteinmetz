@@ -357,7 +357,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .linkish,.textbtn,.how-inner summary{color:var(--chalk)}
 .gig-list li{border-top-color:var(--line)}.tracks li{border-bottom-color:var(--line)}
 .scrub input{accent-color:var(--hi)}
-.wrapped .plate{background:var(--plate);border-radius:8px;padding:clamp(8px,1.5vw,16px)}
+.wrapped .plate{background:transparent;padding:0}
 .wrapped .scene-copy,.wrapped-head,.gate,.how-inner{background:var(--plate);padding:14px 18px;border-radius:8px}
 .wrapped-head{margin:12px var(--gutter) 0;display:inline-block}
 .howto{margin:10px 0 0;text-align:center;font:500 13px/1.4 var(--sans);color:var(--muted)}

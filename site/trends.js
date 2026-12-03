@@ -15,7 +15,9 @@ const PICKS = JSON.parse(document.getElementById('picks').textContent) || {};
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const INK = '#f4f1ea', RED = '#ff7a6b';
-const RIVER = ['#e64aa6', '#66c4ff', '#ef8f35', '#b3a7ff', '#8dbf6a', '#f6d44f', '#b15e8f', '#3aa8a0', '#ff7a6b', '#efa090', '#2f6b4f', '#9ab3e6', '#d98c2b', '#6c4fa3'];
+// A thermal ramp, like a heat camera: deep green, red, coral, pink, violet, blue, cyan, pale mint.
+const THERMAL = ['#2f7a2a', '#8fd14f', '#d94a3a', '#f0806a', '#ff9ec7', '#8a3fd1', '#5147cd', '#4a97f5', '#70d7e3', '#c4f5ef'];
+const RIVER = THERMAL;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const hourName = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h}am` : `${h - 12}pm`);
 const ap = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h} a.m.` : `${h - 12} p.m.`);
@@ -128,16 +130,18 @@ function drawRiver(s, me) {
   const series = s.river.map((a) => smooth(smooth(a.by)));
   const tot = s.months.map((_, i) => series.reduce((t, a) => t + a[i], 0)), peak = Math.max(...tot, 0.01);
   const y = (v) => H / 2 + (v / peak) * (H - 30);
-  let base = tot.map((t) => -t / 2), bands = '';
+  let base = tot.map((t) => -t / 2), bands = '', grads = '';
   const mids = [];
   series.forEach((a, k) => {
     const top = base.map((b, i) => b + a[i]);
     mids.push(top.map((t, i) => y((t + base[i]) / 2)));
-    bands += `<g class="band" data-n="${esc(s.river[k].name)}"><path fill="${RIVER[k % RIVER.length]}" d="${curve(top.map((v, i) => [x(i), y(v)]))}L${curve(base.map((v, i) => [x(i), y(v)]).reverse()).slice(1)}Z"/></g>`;
+    // Each band fades along the ramp to the next color, so the whole river reads as one heat map.
+    grads += `<linearGradient id="rg${k}" x1="0" x2="1"><stop offset="0" stop-color="${RIVER[k % RIVER.length]}"/><stop offset="1" stop-color="${RIVER[(k + 1) % RIVER.length]}"/></linearGradient>`;
+    bands += `<g class="band" data-n="${esc(s.river[k].name)}"><path fill="url(#rg${k})" d="${curve(top.map((v, i) => [x(i), y(v)]))}L${curve(base.map((v, i) => [x(i), y(v)]).reverse()).slice(1)}Z"/></g>`;
     base = top;
   });
   const ticks = s.yearsInfo.map(({ y: yr }) => { const i = s.months.indexOf(`${yr}-01`); const at = x(Math.max(0, i)); return `<line x1="${at}" x2="${at}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".12"/><text x="${at + 6}" y="${H + 26}" font-size="16">${yr}</text>`; }).join('');
-  $('river-plate').innerHTML = `<svg viewBox="0 -56 ${W} ${H + 92}" role="img" aria-label="Top artists by month, ${s.months[0].slice(0, 4)} to ${s.months.at(-1).slice(0, 4)}"><defs><clipPath id="river-clip"><rect id="river-reveal" x="0" y="-10" width="0" height="${H + 20}"/></clipPath></defs>${ticks}<g clip-path="url(#river-clip)">${bands}</g><line id="river-edge" y1="-10" y2="${H + 8}" stroke="${RED}" stroke-width="2"/><text id="river-label" font-size="18" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="5"></text></svg>`;
+  $('river-plate').innerHTML = `<svg viewBox="0 -56 ${W} ${H + 92}" role="img" aria-label="Top artists by month, ${s.months[0].slice(0, 4)} to ${s.months.at(-1).slice(0, 4)}"><defs>${grads}<filter id="river-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="16"/></filter><clipPath id="river-clip"><rect id="river-reveal" x="0" y="-10" width="0" height="${H + 20}"/></clipPath></defs>${ticks}<g clip-path="url(#river-clip)"><g filter="url(#river-glow)" opacity=".6" aria-hidden="true">${bands.replace(/class="band"/g, 'class="halo"')}</g>${bands}</g><line id="river-edge" y1="-10" y2="${H + 8}" stroke="${RED}" stroke-width="2"/><text id="river-label" font-size="18" font-weight="600" fill="#f4f1ea" paint-order="stroke" stroke="#1c1c1c" stroke-width="5"></text></svg>`;
   const reveal = $('river-reveal'), edge = $('river-edge'), label = $('river-label'), groups = [...$('river-plate').querySelectorAll('.band')];
   const endOf = (yr) => { const i = s.months.lastIndexOf(s.months.filter((m) => m.startsWith(`${yr}-`)).at(-1)); return i / (N - 1); };
   const most = s.yearsInfo.reduce((a, b) => (b.hours > a.hours ? b : a));
@@ -393,15 +397,24 @@ function drawGlobe(s, me) {
   const render = (l0, p0, k, local) => {
     const box = canvas.parentElement.getBoundingClientRect(), dpr = devicePixelRatio || 1, size = Math.min(box.width, box.height);
     if (canvas.width !== Math.round(size * dpr)) { canvas.width = canvas.height = Math.round(size * dpr); canvas.style.width = canvas.style.height = `${size}px`; }
-    const R = size * dpr * 0.46, c = size * dpr / 2;
+    const R = size * dpr * 0.38, c = size * dpr / 2;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.fillStyle = '#252528'; ctx.fill();
+    // A soft green halo around the globe, and land colored like a heat map.
+    const halo = ctx.createRadialGradient(c, c, R * 0.92, c, c, R * 1.28);
+    halo.addColorStop(0, 'rgba(47,122,42,.85)'); halo.addColorStop(0.45, 'rgba(47,122,42,.35)'); halo.addColorStop(1, 'rgba(47,122,42,0)');
+    ctx.beginPath(); ctx.arc(c, c, R * 1.28, 0, 2 * Math.PI); ctx.fillStyle = halo; ctx.fill();
+    ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.fillStyle = '#1c1c1c'; ctx.fill();
     ctx.strokeStyle = 'rgba(244,241,234,.14)'; ctx.lineWidth = dpr;
     for (let lo = -180; lo < 180; lo += 30) { ctx.beginPath(); for (let la = -90; la <= 90; la += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
     for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); for (let lo = -180; lo <= 180; lo += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
-    ctx.fillStyle = INK;
-    const dot = 1.25 * dpr * (size / 600 + 0.5);
-    for (const [lo, la] of world.dots) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot); }
+    const dot = 2.6 * dpr * (size / 600 + 0.5);
+    for (const [lo, la] of world.dots) {
+      const [x, y, v] = project(lo, la, l0, p0, R, c, c);
+      if (!v) continue;
+      const heat = 0.5 + 0.25 * (Math.sin(lo * 0.07 + la * 0.05) + Math.sin(la * 0.11 - lo * 0.035 + 1.3));
+      ctx.fillStyle = THERMAL[Math.min(THERMAL.length - 1, Math.max(0, Math.floor(heat * THERMAL.length)))];
+      ctx.fillRect(x - dot / 2, y - dot / 2, dot, dot);
+    }
     const st = steps[k];
     if (st.p && st.p !== home) {
       ctx.beginPath(); ctx.strokeStyle = RED; ctx.lineWidth = 2.5 * dpr; ctx.setLineDash([6 * dpr, 6 * dpr]);
