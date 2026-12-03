@@ -18,6 +18,9 @@ const INK = '#f4f1ea', RED = '#ff7a6b';
 // A thermal ramp, like a heat camera: deep green, red, coral, pink, violet, blue, cyan, pale mint.
 const THERMAL = ['#2f7a2a', '#8fd14f', '#d94a3a', '#f0806a', '#ff9ec7', '#8a3fd1', '#5147cd', '#4a97f5', '#70d7e3', '#c4f5ef'];
 const RIVER = THERMAL;
+// Cool to hot for a single value: charcoal, violet, blue, cyan, then pale mint at the top.
+const HEAT = ['#2a2a2e', '#392d80', '#5147cd', '#4a97f5', '#70d7e3', '#a6ecea', '#e6fbf6'];
+const heat = (v) => HEAT[Math.max(0, Math.min(HEAT.length - 1, Math.round(v * (HEAT.length - 1))))];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const hourName = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h}am` : `${h - 12}pm`);
 const ap = (h) => (h === 0 ? 'midnight' : h === 12 ? 'noon' : h < 12 ? `${h} a.m.` : `${h - 12} p.m.`);
@@ -99,7 +102,7 @@ function rings(s) {
 
 function clock(s) {
   const peak = Math.max(...s.clock.flat(), 0.001);
-  const cells = s.clock.map((row, m) => row.map((v, h) => `<rect x="${60 + h * 22}" y="${40 + m * 40}" width="21" height="39" fill="${INK}" fill-opacity="${(v / peak).toFixed(2)}" class="grow" style="--t:${(h / 24).toFixed(3)}"><title>${MONTHS[m]}, ${hourName(h)}: ${Math.round(v)} hours</title></rect>`).join('') + `<text x="50" y="${65 + m * 40}" text-anchor="end" font-size="14">${'JFMAMJJASOND'[m]}</text>`).join('');
+  const cells = s.clock.map((row, m) => row.map((v, h) => `<rect x="${60 + h * 22}" y="${40 + m * 40}" width="21" height="39" fill="${heat(Math.sqrt(v / peak))}" rx="3" class="grow" style="--t:${(h / 24).toFixed(3)}"><title>${MONTHS[m]}, ${hourName(h)}: ${Math.round(v)} hours</title></rect>`).join('') + `<text x="50" y="${65 + m * 40}" text-anchor="end" font-size="14">${'JFMAMJJASOND'[m]}</text>`).join('');
   const hours = [['midnight', 0], ['6am', 6], ['noon', 12], ['6pm', 18]].map(([l, h]) => `<text x="${60 + h * 22}" y="30" font-size="14">${l}</text>`).join('');
   return `<svg viewBox="0 0 600 560" role="img" aria-label="Listening by month and hour, in local time">${hours}${cells}</svg>`;
 }
@@ -191,7 +194,7 @@ function drawDays(s, me) {
     const d = dateOf(s.days.start, from + i), key = `${d.getFullYear()}-${d.getMonth()}`;
     if (!(key in rowsOf)) { rowsOf[key] = Object.keys(rowsOf).length; rows += `<text x="0" y="${rowsOf[key] * cell + cell * 0.68}" font-size="15">${SHORT[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</text>`; }
     const x = L + (d.getDate() - 1) * cell, y = rowsOf[key] * cell;
-    cells += `<rect class="day" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell - 3).toFixed(1)}" height="${(cell - 3).toFixed(1)}" fill="${m ? INK : '#2a2a2e'}" fill-opacity="${m ? Math.min(1, 0.15 + m / scale).toFixed(2) : 1}" style="--t:${(i / minutes.length).toFixed(4)}" data-i="${i}"/>`;
+    cells += `<rect class="day" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(cell - 3).toFixed(1)}" height="${(cell - 3).toFixed(1)}" fill="${m ? heat(Math.min(1, 0.18 + m / scale)) : '#242428'}" rx="4" style="--t:${(i / minutes.length).toFixed(4)}" data-i="${i}"/>`;
   });
   let run = 0, best = { start: 0, len: 0 };
   minutes.forEach((m, i) => { run = m >= 1 ? run + 1 : 0; if (run > best.len) best = { start: i - run + 1, len: run }; });
@@ -244,10 +247,10 @@ function drawSeasons(s, me) {
   const peak = Math.max(...ys.flatMap((y) => per[y]), 1), x = (m) => L + (m / 11) * (W - L - 20);
   const ridges = ys.map((y, k) => {
     const base = 70 + k * row, from = k === 0 ? firstM : 0, to = k === ys.length - 1 ? lastM : 11, pts = per[y].map((v, m) => [x(m), base - (v / peak) * row * 0.92]).slice(from, to + 1);
-    return `<g class="ridge" data-k="${k}"><line x1="${L}" x2="${W - 20}" y1="${base}" y2="${base}" stroke="#fff" stroke-opacity=".15"/><path d="${curve(pts)}L${x(to)},${base}L${x(from)},${base}Z" fill="${INK}" fill-opacity=".14"/><path d="${curve(pts)}" fill="none" stroke="${INK}" stroke-width="2.4"/><text x="0" y="${base - 6}" font-size="15">${y}</text></g>`;
+    return `<g class="ridge" data-k="${k}"><line x1="${L}" x2="${W - 20}" y1="${base}" y2="${base}" stroke="#fff" stroke-opacity=".15"/><defs><linearGradient id="sg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THERMAL[(k * 3 + 2) % THERMAL.length]}" stop-opacity=".95"/><stop offset="1" stop-color="${THERMAL[(k * 3 + 5) % THERMAL.length]}" stop-opacity=".15"/></linearGradient></defs><path d="${curve(pts)}L${x(to)},${base}L${x(from)},${base}Z" fill="url(#sg${k})"/><path d="${curve(pts)}" fill="none" stroke="${THERMAL[(k * 3 + 2) % THERMAL.length]}" stroke-width="2.4" filter="url(#sglow)"/><text x="0" y="${base - 6}" font-size="15">${y}</text></g>`;
   }).join('');
   const marks = SHORT.map((m, i) => `<text x="${x(i)}" y="${H - 6}" font-size="13" fill="#bdbac9" text-anchor="middle">${m}</text>`).join('');
-  $('rings').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours of music by month, one line per year">${ridges}${marks}<rect id="season-band" y="0" height="${H - 24}" fill="${RED}" fill-opacity=".08"/></svg>`;
+  $('rings').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours of music by month, one line per year"><defs><filter id="sglow" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${ridges}${marks}<rect id="season-band" y="0" height="${H - 24}" fill="${RED}" fill-opacity=".08"/></svg>`;
   const full = ys.filter((y) => per[y].every((v) => v > 0));
   const fallWins = full.filter((y) => per[y].slice(9).reduce((a, b) => a + b, 0) > per[y].slice(5, 8).reduce((a, b) => a + b, 0));
   const fallShare = avg(full.map((y) => per[y].slice(9).reduce((a, b) => a + b, 0) / per[y].slice(5, 8).reduce((a, b) => a + b, 0))) - 1;
