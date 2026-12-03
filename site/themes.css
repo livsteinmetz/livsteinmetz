@@ -320,3 +320,28 @@ body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
 .site-menu .tog.die{display:inline-grid;place-items:center;width:40px;padding:0;text-decoration:none}
 /* Listening trends pins its own words to the top of the screen, so the bar scrolls away there. */
 @media(max-width:700px){body:has(.wrapped) .masthead{position:relative}}
+
+/* Margin notes: hand-written asides that only the wall look shows. */
+.mnote{display:none}
+.t-wall .paren{display:none}
+.t-wall .mnote{display:block;position:relative;max-width:250px;margin:6px 0 14px;padding-left:42px;font:italic 400 1.35rem/1.15 var(--serif);color:var(--ink);transform:rotate(-1.5deg);transform-origin:0 50%}
+.t-wall .mnote a{color:inherit}
+.t-wall .mnote::before{content:"";position:absolute;left:0;top:-2px;width:36px;height:26px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 26'%3E%3Cpath d='M34 20 C 24 24, 12 18, 5 6 M3 13 L 5 5 L 12 7' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 26'%3E%3Cpath d='M34 20 C 24 24, 12 18, 5 6 M3 13 L 5 5 L 12 7' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Next to a section title on the home page, the note sits right after the title and points back at it. */
+.t-wall .sidehead .mnote{margin:0 0 0 6px;max-width:300px;font-size:1.2rem}
+.t-wall .sidehead .mnote::before{transform:scaleY(-1);top:auto;bottom:4px}
+.t-wall .sidehead .hint{margin-left:auto}
+/* Project pages: beside the headline. */
+.t-wall .detail header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 40px}
+.t-wall .detail header h1{flex:1 1 520px}
+.t-wall .detail header .mnote{flex:0 1 270px;margin:0 0 10px}
+/* About: out in the right margin, level with the paragraph it belongs to. */
+@media(min-width:1100px){
+  .t-wall .about .prose,.t-wall .hello .prose{position:relative}
+  .t-wall .about .mnote,.t-wall .hello .mnote{position:absolute;left:calc(100% + 56px);width:260px;max-width:none;margin:0}
+  .t-wall .hello .mnote{margin-top:8px}
+}
+/* Listening: above the playlists, on the right. */
+.t-wall .page>.mnote{margin-left:auto;margin-bottom:22px}
+@media(max-width:700px){.t-wall .sidehead .mnote{flex-basis:100%;margin:4px 0 0}.t-wall .mnote{font-size:1.2rem}}
+@media(max-width:1099px){.t-wall .about .mnote::before,.t-wall .hello .mnote::before{transform:scaleY(-1);top:6px}}
