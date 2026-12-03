@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm i --no-save playwright@1.64.0 && npx playwright install --with-deps chromium && node scripts/qa/refs.mjs 5830
+      - run: npm i --no-save playwright@1.64.0 && npx playwright install --with-deps chromium && node scripts/qa/refs.mjs 7199 5809 4720 6992 5515 4845 5780 5108 4731 5804 5652 5659 5704
       - name: Fetch reference images to a scratch branch
         run: |
           mkdir -p refs && cd refs
