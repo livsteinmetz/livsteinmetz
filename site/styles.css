@@ -410,3 +410,4 @@ h3.ctitle{margin:0;font-weight:inherit}
 .masthead nav{order:1;margin-right:auto}
 .masthead .mark{order:0}
 @media(max-width:640px){.masthead nav{order:1;flex-basis:auto}}
+.tog.die{padding:0;width:40px;display:grid;place-items:center}

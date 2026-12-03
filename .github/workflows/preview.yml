@@ -35,6 +35,12 @@ jobs:
       - run: node scripts/fetch-world.mjs
         continue-on-error: true
       - run: node scripts/build.mjs
+      - name: Build v2 beside it for the die
+        run: |
+          git fetch --depth 1 origin v2
+          git worktree add ../v2 FETCH_HEAD
+          (cd ../v2 && node scripts/build.mjs)
+          node scripts/versions.mjs ../v2/build
         env:
           LISTENING_PASSCODE: ${{ secrets.LISTENING_PASSCODE }}
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
