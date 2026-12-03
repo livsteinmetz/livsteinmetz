@@ -14,15 +14,16 @@ mBtn?.addEventListener('click', () => { root.classList.toggle('calm'); save('mot
 cBtn?.addEventListener('click', () => { root.classList.toggle('hc'); save('contrast', root.classList.contains('hc')); showToggles(); });
 showToggles();
 
-// The glow: a low-resolution heat map, blurred, in stepped bands of color. Its shape changes as you scroll
-// (rings, a corner sweep, a swirl from the side, drifting spots). The bands are muted on purpose, so they sit
-// next to any painting or album cover without fighting it: two sets, sampled by eye from a reference
-// recording, alternating section by section.
+// The glow: a low-resolution heat map, blurred, in stepped bands. Each set runs from the page's charcoal to
+// one pale tone, always getting lighter, with neighboring hues only, so it reads as light and not as a rainbow.
+// The pale end is also the color of the titles in that section. Its shape changes as you scroll (rings, a corner
+// sweep, a swirl from the side, drifting spots). While paintings or covers fill the screen, it fades to a haze
+// at the edges so the art has the screen to itself.
 const cv = document.getElementById('field');
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const SETS = [
-  ['#1c1c1c', '#2e2558', '#392d80', '#5147cd', '#6685d0', '#4a97f5', '#70d7e3', '#577a1e', '#aac460', '#e9e6c4'],
-  ['#1c1c1c', '#5e2528', '#8f393a', '#c53528', '#be826b', '#2190c3', '#70d7e3', '#1ba69d', '#a8def1', '#e9e6c4'],
+  ['#1c1c1c', '#221f3d', '#2e2558', '#392d80', '#5147cd', '#6685d0', '#4a97f5', '#70d7e3', '#a6ecea', '#d4f7f3'],
+  ['#1c1c1c', '#2e1c1e', '#5e2528', '#8f393a', '#c53528', '#d4604a', '#e0806a', '#e8a48a', '#f5c9b5', '#fde4d8'],
 ].map((set) => set.map(hex));
 let steps = SETS[0].map((c) => c.slice()), target = SETS[0];
 
@@ -39,6 +40,10 @@ if (cv) {
   cv.width = FW; cv.height = FH;
   const img = cx.createImageData(FW, FH);
   const sections = [...document.querySelectorAll('#story > header, #story > section, #deck > section')];
+  // Titles in each section take the pale end of its glow.
+  sections.forEach((sec, i) => { const p = SETS[i % SETS.length].at(-1); sec.style.setProperty('--accent', `rgb(${p.join(',')})`); });
+  const art = [...document.querySelectorAll('.shelf')];
+  let dim = 1;
   let t0 = performance.now(), t = 0, queued = false;
   const aim = () => {
     let best = 0, bd = Infinity;
@@ -60,6 +65,10 @@ if (cv) {
       img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255;
     }
     cx.putImageData(img, 0, 0);
+    // How much of the middle of the screen is art right now.
+    const busy = art.some((el) => { const r = el.getBoundingClientRect(); return r.bottom > innerHeight * 0.3 && r.top < innerHeight * 0.7; });
+    dim += ((busy ? 0.28 : 1) - dim) * (calm() ? 1 : 0.12);
+    cv.style.opacity = dim.toFixed(3);
     // About 20 frames a second is plenty for something this soft, and it stops when the tab is hidden.
     if (!calm() && !document.hidden) setTimeout(() => requestAnimationFrame(frame), 50);
   };
