@@ -55,3 +55,17 @@ document.getElementById('roll').addEventListener('click', (e) => {
   if (calm()) return go();
   e.currentTarget.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(380deg) scale(1.3)' }, { transform: 'rotate(720deg) scale(1)' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(go);
 });
+
+// The phone menu: one big list over the page. Its tool pills press the real buttons in the bar.
+const menuBtn = document.getElementById('menu-btn'), menu = document.getElementById('menu');
+const setMenu = (open) => {
+  menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+  document.body.style.overflow = open ? 'hidden' : '';
+  if (open) menu.querySelector('a').focus({ preventScroll: true });
+};
+menuBtn.addEventListener('click', () => setMenu(menu.hidden));
+menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+const syncTools = () => menu.querySelectorAll('[data-proxy]').forEach((b) => { const real = document.getElementById(b.dataset.proxy); if (b.dataset.proxy !== 'roll') { b.textContent = real.textContent; b.setAttribute('aria-pressed', real.getAttribute('aria-pressed')); } });
+menu.querySelectorAll('[data-proxy]').forEach((b) => b.addEventListener('click', () => { document.getElementById(b.dataset.proxy).click(); syncTools(); }));
+syncTools();
