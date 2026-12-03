@@ -68,7 +68,7 @@ const PERSON = { '@type': 'Person', '@id': `${SITE}/#person`, name: 'Olivia Stei
 
 function shell({ path, title, description, body, canonical, ld = [], type = 'website', meta = '', light = false, fonts = '' }) {
   const full = title ? `${title} | Olivia Steinmetz` : 'Olivia Steinmetz | Digital product, experience, and strategy';
-  const nav = [['/#working', 'Work'], ['/#writing', 'Writing'], ['/about', 'About']].map(([h, t]) => `<a href="${h}"${path === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
+  const nav = [['/about', 'About']].map(([h, t]) => `<a href="${h}"${path === h ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(full)}</title><meta name="description" content="${esc(description)}"><meta name="theme-color" content="${light ? '#ffffff' : '#16161a'}"><script src="/prefs.js?v=${V}"></script>
 ${[PERSON, ...ld].map(jsonLd).join('')}<link rel="canonical" href="${canonical || SITE + path}"><script src="/go.js?v=${V}"></script><link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/site.webmanifest">${process.env.PREVIEW || path === '/404' || path.startsWith('/listening/send/') ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
@@ -118,11 +118,17 @@ const readingShelf = reading.length ? `<section class="side" id="reading" aria-l
 
 pages['index.html'] = shell({ path: '/', description: 'Designing and building at the intersection of the arts and tech.', ld: [{ '@type': 'WebSite', name: 'Olivia Steinmetz', url: SITE, author: { '@id': `${SITE}/#person` } }], body: `<article id="story"><header class="hero"><h1 class="statement">${HEADLINE.split('. ').map((l, i, all) => `<span class="line" style="--i:${i}">${esc(l)}${i < all.length - 1 ? '.' : ''}</span>`).join(' ')}</h1></header>${shelf(side.a, 'Working', 'working')}${shelf(side.b.filter((c) => !isMusic(c)), 'Writing', 'writing')}${wallShelf}${listeningShelf}${readingShelf}${shelf(side.b.filter((c) => c.slug === 'double-bass'), 'Playing', 'playing')}</article>` });
 
+// The list beside a cover holds its own kind only: projects with projects, posts with posts.
+// Double Bass and Listening stand alone, each under its own tab.
+const NOT_NOTES = ['double-bass', 'playlists', 'reading'];
 function record(current, sideKey) {
-  const list = side[sideKey].filter((c) => c.slug === current.slug || shown(`${sideKey === 'a' ? 'working' : isMusic(c) ? 'playing' : 'writing'}:${c.slug}`));
+  const note = sideKey === 'b' && !NOT_NOTES.includes(current.slug);
+  const pool = sideKey === 'a' ? side.a : note ? side.b.filter((c) => !NOT_NOTES.includes(c.slug)) : [current];
+  const list = pool.filter((c) => c.slug === current.slug || shown(`${sideKey === 'a' ? 'working' : 'writing'}:${c.slug}`));
   const tracks = list.map((c) => `<a class="track" data-track="${c.slug}" href="${c.href}"${c.slug === current.slug ? ' aria-current="page"' : ''}><span>${esc(c.title)}</span><small>${esc(c.date)}</small></a>`).join('');
-  const other = sideKey === 'a' ? side.b[0] : side.a[0];
-  const flip = `<div class="flip"><a href="${sideKey === 'a' ? current.href : side.a[0].href}"${sideKey === 'a' ? ' aria-current="true"' : ''}>Working</a><a href="${sideKey === 'b' ? current.href : side.b[0].href}"${sideKey === 'b' ? ' aria-current="true"' : ''}>Writing</a></div>`;
+  const firstNote = side.b.find((c) => !NOT_NOTES.includes(c.slug));
+  const own = sideKey === 'b' && !note ? `<a href="${current.href}" aria-current="true">${current.slug === 'double-bass' ? 'Playing' : current.title}</a>` : '';
+  const flip = `<div class="flip"><a href="${sideKey === 'a' ? current.href : side.a[0].href}"${sideKey === 'a' ? ' aria-current="true"' : ''}>Working</a><a href="${note ? current.href : firstNote.href}"${note ? ' aria-current="true"' : ''}>Writing</a>${own}</div>`;
   const stage = list.map((c) => cover(c, 'div').replace('class="cover', `${c.slug === current.slug ? '' : 'hidden '}class="cover`)).join('');
   return `<section class="record"><div class="tracks" data-tracks>${flip}${tracks}</div><div class="stage ${sideKey === 'b' ? 'notes-stage' : ''}" data-stage data-current="${current.slug}">${stage}</div></section>`;
 }

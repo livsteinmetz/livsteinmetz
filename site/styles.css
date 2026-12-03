@@ -405,3 +405,8 @@ h3.ctitle{margin:0;font-weight:inherit}
 /* High contrast: one solid black block behind the whole title, not a highlight on each line. */
 .hc .jt span{background:none;padding:0}
 .hc .jt{background:#000;right:auto;max-width:86%;padding:.18em .24em .12em}
+/* The masthead: name and About together on the left, display toggles on the right. */
+.masthead{justify-content:flex-start}
+.masthead nav{order:1;margin-right:auto}
+.masthead .mark{order:0}
+@media(max-width:640px){.masthead nav{order:1;flex-basis:auto}}
