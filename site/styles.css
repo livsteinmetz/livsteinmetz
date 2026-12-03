@@ -1,4 +1,4 @@
-:root{--night:#1c1c1c;--panel:#252528;--frame:#2a2a2e;--chalk:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--lime:#c9f24b;--coral:#ff7a6b;--lilac:#b3a7ff;--aqua:#52dccf;--sun:#ffd23f;--plate:#1c1c1c;
+:root{--night:#1c1c1c;--panel:#252528;--frame:#2a2a2e;--chalk:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--lime:#c9f24b;--coral:#ff7a6b;--lilac:#b3a7ff;--aqua:#52dccf;--sun:#ffd23f;--plate:transparent;
 --ink:var(--chalk);--bg:var(--night);--yellow:var(--sun);--sky:#66c4ff;--pink:var(--lime);--gutter:clamp(16px,3vw,32px);
 --sans:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif;--mono:"Space Mono","Courier New",monospace;color-scheme:dark}
 /* High contrast raises only the text: pure white words, lighter accents, black plates. The glow stays. */
