@@ -26,9 +26,9 @@ const fmt = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { mont
 
 // The covers on Side B rotate through the paintings; a daily build moves them along.
 const day = Math.floor(Date.now() / 864e5);
-const pool = ['beatrice', 'sailor', 'annunciation', 'flower'];
+const pool = ['annunciation', 'dancers', 'goldfish', 'boat'];
 const rotating = (i) => pool[(day + i) % pool.length];
-const noteArt = { 'scaling-the-visual-experience-platform': 'shepherd', 'one-codebase-two-brands': 'beatrice', 'designing-and-building-a-platform-for-close-looking': 'boat', 'why-were-writing-about-digital-work-again-at-the-barnes': 'annunciation' };
+const noteArt = { 'scaling-the-visual-experience-platform': 'dancers', 'one-codebase-two-brands': 'goldfish', 'designing-and-building-a-platform-for-close-looking': 'boat', 'digital-product-as-institutional-practice-at-the-barnes-foundation': 'annunciation', 'why-were-writing-about-digital-work-again-at-the-barnes': 'annunciation' };
 
 const noteMat = { 'scaling-the-visual-experience-platform': '#ffffff', 'one-codebase-two-brands': '#ffffff', 'designing-and-building-a-platform-for-close-looking': '#ffffff', 'why-were-writing-about-digital-work-again-at-the-barnes': '#ffffff' };
 const noteStyles = [['soft', '#efb4f7', 'center'], ['compressed', '#d9534a', 'left'], ['didone', '#66c4ff', 'left'], ['geo', '#efa090', 'center']];

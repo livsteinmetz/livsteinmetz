@@ -504,5 +504,73 @@
   "edge": "bottom",
   "ink": "#ffffff",
   "tagInk": "#ffffff"
+ },
+ "hands": {
+  "title": "Woman in Blue (La Femme en bleu)",
+  "artist": "Chaïm Soutine",
+  "barnes": 5127,
+  "w": 4194,
+  "h": 6955,
+  "crop": [
+   0.39,
+   0.6934,
+   0.42,
+   0.2533
+  ],
+  "rights": "public domain",
+  "edge": "bottom",
+  "ink": "#ffffff",
+  "tagInk": "#ffffff"
+ },
+ "park": {
+  "title": "Models (Poseuses)",
+  "artist": "Georges Seurat",
+  "barnes": 6994,
+  "w": 6223,
+  "h": 5010,
+  "crop": [
+   0.0,
+   0.0537,
+   0.3,
+   0.3726
+  ],
+  "rights": "public domain",
+  "edge": "bottom",
+  "ink": "#ffffff",
+  "tagInk": "#ffffff"
+ },
+ "madras": {
+  "title": "Red Madras Headdress (Le Madras rouge)",
+  "artist": "Henri Matisse",
+  "barnes": 6365,
+  "w": 4996,
+  "h": 6124,
+  "crop": [
+   0.33,
+   0,
+   0.34,
+   0.2774
+  ],
+  "rights": "public domain",
+  "edge": "bottom",
+  "ink": "#ffffff",
+  "tagInk": "#ffffff"
+ },
+ "heads": {
+  "title": "Study of Heads (Étude de têtes)",
+  "artist": "Pierre-Auguste Renoir",
+  "barnes": 5423,
+  "w": 4834,
+  "h": 5852,
+  "crop": [
+   0.17,
+   0.0935,
+   0.5,
+   0.413
+  ],
+  "rights": "public domain",
+  "edge": "bottom",
+  "ink": "#ffffff",
+  "tagInk": "#ffffff"
  }
 }
