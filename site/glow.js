@@ -82,10 +82,16 @@ if (cv) {
 // Story segments across the top: one per section, filling as you scroll through it.
 const bar = document.querySelector('.segments');
 if (bar) {
-  const parts = [...document.querySelectorAll('#story > header, section.side')];
-  bar.innerHTML = parts.map(() => '<i><b></b></i>').join('');
-  const fills = [...bar.querySelectorAll('b')];
-  const paint = () => parts.forEach((p, i) => {
+  // Sections can appear later (Listening trends opens its scenes after the gate), so the bar rebuilds when they do.
+  let parts = [], fills = [];
+  const build = () => {
+    const now = [...document.querySelectorAll('#story > header, section.side, #deck > section, #story > section.scene')].filter((el) => el.offsetParent);
+    if (now.length === parts.length && now.every((el, i) => el === parts[i])) return;
+    parts = now;
+    bar.innerHTML = parts.map(() => '<i><b></b></i>').join('');
+    fills = [...bar.querySelectorAll('b')];
+  };
+  const paint = () => (build(), parts).forEach((p, i) => {
     const r = p.getBoundingClientRect(), f = Math.max(0, Math.min(1, (innerHeight * 0.5 - r.top) / Math.max(1, r.height)));
     fills[i].style.transform = `scaleX(${f})`;
   });

@@ -318,3 +318,5 @@ body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
 .t-wall .about h1 .ink-u,.t-wall .hello h2 span{display:inline-block}
 .die-veil{position:fixed;inset:0;z-index:99;background:var(--bg);pointer-events:none}
 .site-menu .tog.die{display:inline-grid;place-items:center;width:40px;padding:0;text-decoration:none}
+/* Listening trends pins its own words to the top of the screen, so the bar scrolls away there. */
+@media(max-width:700px){body:has(.wrapped) .masthead{position:relative}}
