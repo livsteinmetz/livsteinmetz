@@ -402,3 +402,6 @@ h3.ctitle{margin:0;font-weight:inherit}
 .still,.still.jacket,.cc-a .still.jacket,.still.sleeve,.cc-a .sleeve img,.cover{aspect-ratio:1}
 .jacket img{object-position:50% 20%}
 .page h2{font:400 clamp(1.6rem,3vw,2.2rem)/1.1 var(--serif);margin:1.4em 0 .4em}
+/* High contrast: one solid black block behind the whole title, not a highlight on each line. */
+.hc .jt span{background:none;padding:0}
+.hc .jt{background:#000;right:auto;max-width:86%;padding:.18em .24em .12em}
