@@ -48,16 +48,76 @@ if (typeof document !== 'undefined') {
   }), { rootMargin: '300px' });
   document.querySelectorAll('.crop[data-barnes]').forEach((c) => io.observe(c));
 
-  // Long lines shrink to fit their cover, whatever font they're in.
-  const fit = (root = document) => root.querySelectorAll('.ctitle:not(.long):not(.a-spread) .ln').forEach((l) => {
-    const cover = l.closest('.cover'), title = l.parentElement;
-    const box = cover.clientWidth * Number(title.dataset.width || 0.86);
-    if (!box) return;
-    l.style.display = 'inline-block'; l.style.fontSize = '100px';
-    const w = l.offsetWidth; l.style.display = '';
-    const lines = title.children.length, max = cover.clientHeight * (lines > 2 ? 0.16 : lines > 1 ? 0.22 : 0.3);
-    l.style.fontSize = `${(Math.min(100 * box / w, max) / cover.clientWidth * 100).toFixed(2)}cqw`;
+  // Jacket titles shrink until they fit their cover, the way a cover designer would set them.
+  const fit = (root = document) => root.querySelectorAll('.jt').forEach((t) => {
+    const box = t.parentElement.closest('.cover, .still');
+    if (!box || !box.clientWidth) return;
+    t.style.fontSize = '';
+    let f = parseFloat(getComputedStyle(t).fontSize);
+    while ((t.scrollWidth > t.clientWidth + 1 || t.offsetHeight > box.clientHeight * 0.46) && f > 11) { f -= 1; t.style.fontSize = `${f}px`; }
   });
+  // Each title gets one flat color, measured from the pixels under it. A copy of the image is drawn small,
+  // and the boldest candidate that keeps 3 to 1 against the darkest tenth of those pixels wins. If the
+  // image can't be read, the color checked at build time stays, and a playlist title moves below its art.
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const hsl = ([r, g, b]) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2; if (mx === mn) return [0, 0, l]; const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn); const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h / 6, s, l]; };
+  const rgb = ([h, s, l]) => { const f = (n) => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; };
+  const BOLD = [[255, 95, 179], [242, 234, 60], [80, 240, 110], [255, 140, 60], [150, 225, 255], [201, 242, 75], [255, 255, 255], [22, 22, 26]];
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const W = 48, H = 64;
+  async function draw(box) {
+    const c = document.createElement('canvas'), r = box.getBoundingClientRect();
+    c.width = W; c.height = Math.max(8, Math.round(W * r.height / r.width));
+    const x = c.getContext('2d', { willReadFrequently: true });
+    const crop = box.querySelector('.crop[data-barnes]');
+    if (crop) {
+      const cr = crop.dataset.crop.split(',').map(Number);
+      const ts = tiles({ id: crop.dataset.barnes, w: +crop.dataset.w, h: +crop.dataset.h, crop: cr }, 4);
+      const imgs = await Promise.all(ts.map((t) => load(t.url)));
+      imgs.forEach((im, i) => { const t = ts[i]; x.drawImage(im, (t.left / 100) * c.width, (t.top / 100) * c.height, (t.width / 100) * c.width + 0.5, (t.height / 100) * c.height + 0.5); });
+    } else {
+      const src = box.querySelector('img')?.currentSrc || box.querySelector('img')?.src;
+      if (!src) throw new Error('no image');
+      const im = await load(src), s = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight);
+      x.drawImage(im, (c.width - im.naturalWidth * s) / 2, (c.height - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
+    }
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    return { c, d, r };
+  }
+  const region = ({ c, d, r }, el) => {
+    const e = el.getBoundingClientRect(), out = [];
+    const x0 = Math.max(0, Math.floor((e.left - r.left) / r.width * c.width)), x1 = Math.min(c.width, Math.ceil((e.right - r.left) / r.width * c.width));
+    const y0 = Math.max(0, Math.floor((e.top - r.top) / r.height * c.height)), y1 = Math.min(c.height, Math.ceil((e.bottom - r.top) / r.height * c.height));
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const k = (y * c.width + x) * 4; out.push([d[k], d[k + 1], d[k + 2]]); }
+    return out;
+  };
+  const measured = new WeakSet();
+  async function inkOne(t) {
+    const box = t.parentElement.closest('.cover, .still');
+    if (!box || measured.has(t) || !box.clientWidth) return;
+    measured.add(t);
+    try {
+      const pic = await draw(box), all = region(pic, box), under = region(pic, t).map(lum).sort((a, b) => a - b);
+      if (!under.length) throw new Error('empty');
+      const own = all.map((c) => [c, hsl(c)]).sort((a, b) => b[1][1] * (1 - Math.abs(b[1][2] - 0.5)) - a[1][1] * (1 - Math.abs(a[1][2] - 0.5)))[0][0];
+      const cands = [...BOLD, rgb([hsl(own)[0], 0.95, 0.8])];
+      const score = (col) => { const L = lum(col), rs = under.map((u) => ratio(L, u)).sort((a, b) => a - b); return rs[Math.floor(rs.length * 0.1)]; };
+      const ok = cands.map((col) => [col, score(col), hsl(col)[1]]).filter(([, r]) => r >= 3).sort((a, b) => b[2] - a[2] || b[1] - a[1]);
+      if (ok.length) t.style.setProperty('--tc', `rgb(${ok[0][0].join(',')})`);
+      else if (!t.dataset.ink) t.classList.add('off');
+      t.classList.remove('wait');
+      document.dispatchEvent(new CustomEvent('jacket', { detail: { section: box.closest('section'), px: all } }));
+    } catch (e) {
+      if (!t.dataset.ink) t.classList.add('off');
+      t.classList.remove('wait');
+    }
+  }
+  const ink = (root = document) => root.querySelectorAll('.jt').forEach(inkOne);
+  const seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seen.unobserve(e.target); document.fonts.ready.then(() => { fit(e.target.parentElement); inkOne(e.target); }); } }), { rootMargin: '600px' });
+  document.querySelectorAll('.jt').forEach((t) => { if (!t.dataset.ink) t.classList.add('wait'); seen.observe(t); });
+
   // Items hidden at /admin leave right away; the next build drops them from the page.
   fetch('https://firestore.googleapis.com/v1/projects/livsteinmetz-bb868/databases/(default)/documents/site/settings')
     .then((r) => (r.ok ? r.json() : null))
@@ -83,19 +143,32 @@ if (typeof document !== 'undefined') {
       if (!sound) audio.pause();
     });
   }
+  // Hovering a playlist plays a short clip when sound is on, and the now playing chip names the song.
+  const chip = document.querySelector('.now-playing'), chipSong = chip?.querySelector('.now-song');
   document.querySelectorAll('[data-preview]').forEach((el) => {
-    const link = el.closest('.hang'), cap = link.querySelector('.cap'), label = cap.textContent;
+    const link = el.closest('.hang, .cc-a');
     link.addEventListener('mouseenter', () => {
-      cap.textContent = el.dataset.song;
       if (!sound) return;
       audio.src = el.dataset.preview;
-      audio.play().then(() => el.classList.add('playing')).catch(() => {});
+      audio.play().then(() => { el.classList.add('playing'); if (chip) { chipSong.textContent = `Now playing: ${el.dataset.song}`; chip.hidden = false; } }).catch(() => {});
     });
     link.addEventListener('mouseleave', () => {
-      cap.textContent = label;
       audio.pause();
       el.classList.remove('playing');
+      if (chip) chip.hidden = true;
     });
+  });
+  // Collection cards turn over to their receipt and back.
+  document.querySelectorAll('.cc').forEach((c) => {
+    const front = c.querySelector('.cc-a'), back = c.querySelector('.cc-b');
+    const turn = (on) => {
+      c.classList.toggle('turned', on);
+      front.setAttribute('aria-expanded', String(on));
+      back.inert = !on; front.inert = on;
+      (on ? back.querySelector('.r-open') : front).focus({ preventScroll: true });
+    };
+    front.addEventListener('click', () => turn(true));
+    back.querySelector('.r-back').addEventListener('click', () => turn(false));
   });
   document.querySelectorAll('.look .still').forEach((el) => {
     const img = el.querySelector('img');
@@ -175,6 +248,7 @@ if (typeof document !== 'undefined') {
 
   // Scrolling drifts the shelves, alternating direction, and eases toward where the page is so it glides.
   if (!still) {
+    const calm = () => document.documentElement.classList.contains('calm');
     const shelves = [...document.querySelectorAll('.shelf')];
     const at = shelves.map(() => null);
     const reach = () => Math.min(140, innerWidth * 0.22);
@@ -183,7 +257,7 @@ if (typeof document !== 'undefined') {
     const step = () => {
       let moving = false;
       shelves.forEach((s, i) => {
-        const t = target(s, i);
+        const t = calm() ? 0 : target(s, i);
         const x = at[i] === null ? t : at[i] + (t - at[i]) * 0.12;
         if (Math.abs(t - x) > 0.3) moving = true;
         at[i] = x;
@@ -204,7 +278,7 @@ if (typeof document !== 'undefined') {
     const show = (slug) => covers.forEach((c) => {
       const on = c.dataset.slug === slug;
       c.hidden = !on;
-      if (on) fit(c);
+      if (on) { fit(c); ink(c); }
       if (on) c.querySelectorAll('.crop[data-barnes]:not(:has(img))').forEach(paint);
     });
     document.querySelectorAll('[data-track]').forEach((a) => {
