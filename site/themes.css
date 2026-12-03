@@ -353,3 +353,16 @@ html.t-wall:has(body.fun .wrapped){background:#16246e}
 @media(max-width:640px){.t-paper body:has(.wrapped) .segments,.t-wall body:has(.wrapped) .segments{display:flex!important}}
 .t-paper body:has(.wrapped) .segments i,.t-wall body:has(.wrapped) .segments i{background:rgba(255,255,255,.28)}
 .t-paper body:has(.wrapped) .segments b,.t-wall body:has(.wrapped) .segments b{background:#fff}
+
+/* Wall: "Also a double bassist" becomes a hand-written insertion, a caret and a note squeezed in above the line. */
+.caret-note{display:none}
+.t-wall .hero .line.bass{display:none}
+.t-wall .caret-note{display:inline-block;position:relative;width:.2em;height:1em;vertical-align:baseline}
+.t-wall .caret-note svg{position:absolute;left:-.05em;bottom:-.32em;width:.42em;height:.32em;overflow:visible}
+.t-wall .caret-note svg path{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.t-wall .caret-note>span{position:absolute;left:-.2em;bottom:.86em;white-space:nowrap;font:italic 400 .5em/1 var(--serif);color:var(--ink);transform:rotate(-4deg);transform-origin:0 100%}
+.t-wall .caret-note svg path{stroke-width:2.2}
+@media(max-width:700px){
+  .t-wall .caret-note>span{left:auto;right:-.4em;bottom:auto;top:1.75em;font-size:.62em;transform:rotate(-3deg);transform-origin:100% 0}
+  .t-wall .hero{padding-bottom:calc(clamp(20px,3vw,36px) + 1.6em)}
+}
