@@ -109,7 +109,7 @@ const projectCard = (p) => {
   const face = p.slug === 'listening-trends'
     ? `<div class="still trends-card" style="view-transition-name:trends">${cropEl('feminine', 'Detail of The Eternal Feminine by Paul Cézanne', [0.6225, 0.5492, 0.335, 0.4092])}</div>`
     : `<div class="still trends-card art-card" style="view-transition-name:trends">${a ? cropEl(p.art, `Detail of ${a.title} by ${a.artist}`) : ''}<span class="drawn"><svg viewBox="${t.vb}" fill="${t.fill}" role="img" aria-label="${esc(p.title)}">${t.t.map(typeLine).join('')}</svg></span></div>`;
-  return `<li class="frame" data-item="listening:${p.slug}">${tg(p.slug === 'listening-trends' ? 'Data' : 'Project')}<a class="hang" href="${p.slug === 'listening-trends' ? '/listening/trends' : `/projects/${p.slug}`}"><figure role="group" aria-label="media">${face}<figcaption class="cap"><i>${esc(p.title)}</i>, ${esc(p.short)}</figcaption></figure></a>${cap4(p.title, p.short)}</li>`;
+  return `<li class="frame" data-item="listening:${p.slug}">${tg('Project')}<a class="hang" href="${p.slug === 'listening-trends' ? '/listening/trends' : `/projects/${p.slug}`}"><figure role="group" aria-label="media">${face}<figcaption class="cap"><i>${esc(p.title)}</i>, ${esc(p.short)}</figcaption></figure></a>${cap4(p.title, p.short)}</li>`;
 };
 const trendsCard = projects.filter((p) => p.slug === 'listening-trends' && trends.windows.length).map(projectCard).join('');
 // Playlists turn over to a receipt of their songs, which opens the playlist in the app.
