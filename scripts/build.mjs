@@ -203,6 +203,53 @@ for (const p of playlists) {
   const rows = tracks.map((t) => { const l = songLinks[t.id] || {}; return `<li><span class="song">${esc(t.t)}</span> <span class="by">${esc(t.a)}</span><span class="go"><a href="${esc(l.apple || `https://music.apple.com/us/search?term=${q(t)}`)}">Apple Music</a><a href="${esc(l.deezer || `https://www.deezer.com/search/${q(t)}`)}">Deezer</a><a href="https://listen.tidal.com/search?q=${q(t)}">Tidal</a><a href="https://music.youtube.com/search?q=${q(t)}">YouTube Music</a></span></li>`; }).join('');
   pages[`listening/send/${p.id}.html`] = shell({ path: `/listening/send/${p.id}`, title: p.title, description: `Send ${p.title} to Apple Music, Tidal, Deezer or YouTube Music.`, body: `<div class="page send"><p class="back"><a href="/listening">Listening</a></p><h1>${esc(p.title)}</h1><p>${tracks.length} songs. Here's how to bring this playlist to another app.</p><h2>All at once</h2><p>Copy the playlist link, then paste it into TuneMyMusic or Soundiiz. Both move playlists into Apple Music, Tidal, Deezer, YouTube Music and more.</p><p class="send-actions"><button type="button" class="btn" data-copy="https://open.spotify.com/playlist/${esc(p.id)}">Copy the playlist link</button><a class="btn" href="https://www.tunemymusic.com/">Open TuneMyMusic</a><a class="btn" href="https://soundiiz.com/">Open Soundiiz</a></p><h2>Song by song</h2><p><button type="button" class="btn" data-copy-list>Copy the song list</button></p><ol class="tracks">${rows}</ol></div>` });
 }
+
+// v4: a light, editorial take on the same work, one roll of the die away. Home page only for now; its links open the v3 pages.
+{
+  const minutes = (n) => (n.html ? Math.max(1, Math.round(n.html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length / 230)) : 0);
+  const pill = (t) => `<span class="tag">${esc(t)}</span>`;
+  const latest = notes[0];
+  const feature = work.find((w) => w.slug === 'visual-experience-platform') || work[0];
+  const posts = side.b.filter((c) => !['double-bass', 'playlists', 'reading'].includes(c.slug));
+  const tile = (c, kind) => `<li class="tile" data-kind="${kind}"><a href="${c.href}">${c.art && art[c.art] ? `<div class="pic">${cropEl(c.art, '')}</div>` : `<div class="pic flat" style="background:${c.flat || '#e5e3dd'}"></div>`}<p class="cap"><b>${esc(c.title)}</b> <span>${esc(c.short || c.date || '')}</span></p></a></li>`;
+  const article = (n, i) => {
+    const c = posts.find((p) => p.title === n.title) || {};
+    const m = minutes(n);
+    return `<li class="article"><a href="${n.url}">${pill('Article')}${m ? pill(`${m} minutes`) : ''}<div class="pic">${c.art ? cropEl(c.art, '') : ''}</div><p class="cap"><b>${esc(n.title)}${n.excerpt ? ':' : ''}</b> ${n.excerpt ? `<span>${esc(n.excerpt)}</span>` : ''}</p></a></li>`;
+  };
+  const row = (items) => `<ol class="cards">${items.join('')}</ol>`;
+  const playlistCards = playlists.filter((p) => shown(`listening:${p.id}`)).map((p) => `<li class="article"><a href="https://open.spotify.com/playlist/${esc(p.id)}">${pill('Playlist')}${sendLists[p.id]?.length ? pill(`${sendLists[p.id].length} songs`) : ''}<div class="pic"><img src="${p.cover || p.image}" alt="" loading="lazy"></div><p class="cap"><b>${esc(p.title)}</b></p></a></li>`);
+  const bookCards = reading.filter((b) => shown(`reading:${b.url}`)).map((b) => `<li class="article"><div class="card">${pill('Book')}<div class="pic book"><img src="${b.cover}" alt="" loading="lazy"></div><p class="cap"><b>${esc(b.title)}</b> ${b.author ? `<span>${esc(b.author)}</span>` : ''}</p></div></li>`);
+  const wallCards = wall.filter((w) => shown(`looking:${w.id}`)).map((w) => `<li class="article"><div class="card">${pill(w.museum)}<div class="pic"><img src="${w.web}" alt="${esc(w.title)} by ${esc(w.artist)}" loading="lazy"></div><p class="cap"><b>${esc(w.title)}</b> <span>${esc(w.artist)}</span></p></div></li>`);
+  const words = HEADLINE.split(' ').map((w, i) => `<span class="w" style="--i:${i}">${esc(w)}</span>`).join(' ');
+  const pills = (items) => items.map(([h, t]) => `<a class="pill" href="${h}">${t}</a>`).join('');
+  pages['v4/index.html'] = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Olivia Steinmetz</title><meta name="robots" content="noindex"><meta name="theme-color" content="#f3f2ee">
+<link rel="icon" href="/favicon-48.png?v=${V}" sizes="48x48" type="image/png"><script src="/prefs.js?v=${V}"></script><script src="/go.js?v=${V}"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${FONTS.replace(/&/g, '&amp;')}"><link rel="stylesheet" href="/v4.css?v=${V}"></head>
+<body class="v4"><a class="skip" href="#content">Skip to content</a>
+<header class="bar"><nav class="group" aria-label="Sections">${pills([['#work', 'Work'], ['#writing', 'Writing'], ['#looking', 'Looking']])}<span class="bead" aria-hidden="true"></span></nav>
+<a class="mini" href="/v4/">Olivia Steinmetz</a>
+<p class="ticker">${latest ? `New: <a href="${latest.url}">${esc(latest.title)}</a>` : ''}</p>
+<nav class="group right" aria-label="More">${pills([['#listening', 'Listening'], ['#reading', 'Reading'], ['/about', 'About']])}<button type="button" class="pill die" id="roll" aria-label="Roll for another version of this site"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.7" fill="currentColor"/><circle cx="16" cy="8" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="8" cy="16" r="1.7" fill="currentColor"/><circle cx="16" cy="16" r="1.7" fill="currentColor"/></svg></button><span class="bead" aria-hidden="true"></span></nav></header>
+<main id="content">
+<h1 class="word" aria-label="Olivia Steinmetz"><span aria-hidden="true">Steinmetz</span></h1>
+<a class="feature" href="/work/${feature.slug}"><div class="pic">${cropEl(feature.art, '')}</div><p><span class="tag light">Featured</span><b>${esc(feature.title)}</b> ${esc(feature.short)}</p></a>
+<section class="intro"><p class="statement">${esc(HEADLINE)}</p><a class="btn" href="#work">See my work</a></section>
+<section id="work" class="grid-sec"><div class="filters" role="group" aria-label="Show">${[['all', 'All'], ['working', 'Working'], ['writing', 'Writing']].map(([k, t], i) => `<button type="button" class="pill f" data-f="${k}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
+<ol class="tiles">${work.filter((w) => shown(`working:${w.slug}`)).map((w) => tile({ ...w, href: `/work/${w.slug}` }, 'working')).join('')}${posts.filter((p) => shown(`writing:${p.slug}`)).map((p) => tile(p, 'writing')).join('')}</ol></section>
+<section class="lit" aria-label="${esc(HEADLINE)}"><p aria-hidden="true">${words}</p></section>
+<div class="dark">
+<section id="writing"><div class="head"><h2>Latest writing</h2><a class="btn light" href="https://medium.com/@osteinmetz">Read on Medium</a></div>${row(notes.slice(0, 8).map(article))}</section>
+${wallCards.length ? `<section id="looking"><div class="head"><h2>Looking</h2></div>${row(wallCards)}</section>` : ''}
+${playlistCards.length ? `<section id="listening"><div class="head"><h2>Listening</h2><a class="btn light" href="/listening/trends">Listening trends</a></div>${row(playlistCards)}</section>` : ''}
+${bookCards.length ? `<section id="reading"><div class="head"><h2>Reading</h2></div>${row(bookCards)}</section>` : ''}
+</div>
+<section class="hello"><h2>Say hello.</h2><p>I'm happy to talk with anyone working on museum technology, or anyone who needs a bassist.</p><p class="btn">${mail('Email me')}</p></section>
+</main>
+<footer class="foot"><p>${mail('Email')}<a href="https://www.linkedin.com/in/livsteinmetz/">LinkedIn</a><a href="https://github.com/livsteinmetz">GitHub</a><a href="https://medium.com/@osteinmetz">Medium</a><a href="/colophon">Colophon</a></p><p>Paintings courtesy of open access museum collections. Opinions are my own.</p></footer>
+<div class="v4-chip" role="status">You rolled v4, a light one. Tap the die to roll again.</div>
+<script type="module" src="/art.js?v=${V}"></script><script type="module" src="/v4.js?v=${V}"></script></body></html>`;
+}
 for (const [f, html] of Object.entries(pages)) { mkdirSync(dirname(`build/${f}`), { recursive: true }); writeFileSync(`build/${f}`, html); }
 
 // IIIF Presentation 3 manifests, one per painting.

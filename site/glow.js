@@ -148,8 +148,9 @@ document.querySelectorAll('.howto').forEach((tip) => {
 // The die: a quick roll, then the other version of the site, remembered for next time.
 document.getElementById('roll')?.addEventListener('click', (e) => {
   const die = e.currentTarget;
-  try { localStorage.setItem('version', 'v2'); } catch (err) { /* storage blocked, the roll still works once */ }
-  const go = () => { location.href = `/v2${location.pathname === '/' ? '/' : location.pathname}`; };
+  const next = Math.random() < 0.5 ? 'v2' : 'v4';
+  try { localStorage.setItem('version', next); } catch (err) { /* storage blocked, the roll still works once */ }
+  const go = () => { location.href = next === 'v4' ? '/v4/' : `/v2${location.pathname === '/' ? '/' : location.pathname}`; };
   if (calm() || reduce.matches) return go();
   die.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(380deg) scale(1.25)' }, { transform: 'rotate(720deg) scale(1)' }], { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished.then(go);
 });

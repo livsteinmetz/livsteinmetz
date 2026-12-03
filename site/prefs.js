@@ -11,5 +11,7 @@
   // Someone who rolled the die lands on the version they rolled, until they roll again.
   let v = '';
   try { v = localStorage.getItem('version') || ''; } catch (e) { /* storage blocked, stay on this version */ }
-  if (v === 'v2' && !location.pathname.startsWith('/v2')) location.replace(`/v2${location.pathname === '/' ? '/' : location.pathname}`);
+  const path = location.pathname;
+  if (v === 'v2' && !path.startsWith('/v2')) location.replace(`/v2${path === '/' ? '/' : path}`);
+  if (v === 'v4' && path === '/') location.replace('/v4/');
 })();
