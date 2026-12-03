@@ -64,7 +64,7 @@ for (const theme of ['', 'paper', 'wall']) for (const [vn, vp] of [['d', { width
     await g.screenshot({ path: `shots/audit/${name}.jpg`, type: 'jpeg', quality: 60 });
     await g.screenshot({ path: `shots/audit/${name}-full.jpg`, type: 'jpeg', quality: 45, fullPage: true }).catch(() => {});
     // On phones, open the menu once per page and make sure it covers the page.
-    if (vn === 'm' && (await g.$('#site-menu-btn'))) {
+    if (vn === 'm' && (await g.$('#site-menu-btn')) && (await g.isVisible('#site-menu-btn'))) {
       await g.click('#site-menu-btn').catch((e) => issues.push('menu: ' + e.message.slice(0, 60)));
       await g.waitForTimeout(600);
       const ok = await g.evaluate(() => { const m = document.getElementById('site-menu'); const r = m.getBoundingClientRect(); return !m.hidden && getComputedStyle(m).position === 'fixed' && r.height >= innerHeight - 2; });

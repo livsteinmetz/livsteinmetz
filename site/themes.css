@@ -277,3 +277,7 @@ html.t-paper:has(body.fun){background:#0d0d0d}
   .t-paper .colophon li{grid-template-columns:52px minmax(0,1fr)}.t-paper .colophon .thumb{width:52px;height:52px}
 }
 .t-paper body.fun .credit:not(#x),.t-paper main:has(>.hello:last-child)+.credit:not(#x){margin-top:0;border-radius:0}
+/* A playlist room is its own full screen with its own menu, so the site bar steps aside there. */
+body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
+/* A cover with no painting is only its title, so paper keeps the title on it. */
+.t-paper .cover.flat .jt{display:block!important}
