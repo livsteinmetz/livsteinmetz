@@ -4,7 +4,7 @@ const base = process.argv[2];
 const r = await fetch(base);
 for (const h of ['content-security-policy', 'strict-transport-security', 'x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy', 'cross-origin-opener-policy']) console.log(r.headers.get(h) ? 'header ok' : 'HEADER MISSING', h);
 const b = await chromium.launch();
-for (const u of ['/', '/about', '/bass', '/listening', '/listening/trends', '/admin', '/work/visual-experience-platform', '/colophon']) {
+for (const u of ['/', '/about', '/bass', '/listening', '/listening/trends', '/admin', '/work/visual-experience-platform', '/about-this-site']) {
   const g = await b.newPage(); let bad = 0;
   g.on('console', (m) => { if (/Content Security Policy|violates/i.test(m.text())) { bad++; console.log('CSP', u, m.text().slice(0, 240)); } });
   g.on('pageerror', (e) => console.log('ERR', u, e.message));

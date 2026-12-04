@@ -95,6 +95,11 @@
     ],
     "redirects": [
       {
+        "source": "/colophon",
+        "destination": "/about-this-site",
+        "type": 301
+      },
+      {
         "source": "/projects/playlist-converter",
         "destination": "/listening",
         "type": 301
