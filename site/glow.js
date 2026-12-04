@@ -25,6 +25,12 @@ const SETS = [
   ['#1c1c1c', '#221f3d', '#2e2558', '#392d80', '#5147cd', '#6685d0', '#4a97f5', '#70d7e3', '#a6ecea', '#d4f7f3'],
   ['#1c1c1c', '#2e1c1e', '#5e2528', '#8f393a', '#c53528', '#d4604a', '#e0806a', '#e8a48a', '#f5c9b5', '#fde4d8'],
 ].map((set) => set.map(hex));
+// In light mode the glow starts from chalk paper and stays in pale tints, so words on it still read.
+const LIGHT = [
+  ['#f4f1ea', '#efecf1', '#e8e3f3', '#ddd6f3', '#d0c8f2', '#c2baf0', '#b6c9f3', '#acd6f6', '#c3e7f2', '#dcf2ee'],
+  ['#f4f1ea', '#f4ebe5', '#f3e1d8', '#f1d5c8', '#efc8b7', '#edbba6', '#f0c6b2', '#f3d0bd', '#f6dccc', '#f9e8dd'],
+].map((set) => set.map(hex));
+const sets = () => (document.documentElement.classList.contains('m-light') && !document.querySelector('.wrapped') ? LIGHT : SETS);
 let steps = SETS[0].map((c) => c.slice()), target = SETS[0];
 
 const ring = (d, t, sp) => Math.max(0, 1 - d * 2.3) * (0.55 + 0.45 * Math.sin(d * 30 - t * sp));
@@ -46,7 +52,7 @@ if (cv) {
   const aim = () => {
     let best = 0, bd = Infinity;
     sections.forEach((sec, i) => { const r = sec.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - innerHeight / 2); if (d < bd) { bd = d; best = i; } });
-    target = SETS[best % SETS.length];
+    target = sets()[best % SETS.length];
     steps = steps.map((c, i) => c.map((v, j) => v + (target[i][j] - v) * 0.06));
   };
   frame = (now = performance.now()) => {

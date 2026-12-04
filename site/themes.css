@@ -401,3 +401,48 @@ html:not(.t-paper):not(.t-wall) .hero,.t-wall .hero{padding-top:clamp(18px,3vw,3
   html.docking.handed .masthead .mark{visibility:visible;opacity:1}
   html.docking.handed .bigname span{visibility:hidden}
 }
+
+/* ======= Light and dark for every look ======= */
+.tog.mode .i-sun{display:none}
+.m-dark .tog.mode .i-sun{display:block}
+.m-dark .tog.mode .i-moon{display:none}
+
+/* Glow, light mode: chalk paper, the glow in pale tints, words on light plates. */
+html:not(.t-paper):not(.t-wall).m-light{--night:#f4f1ea;--bg:#f4f1ea;--chalk:#1c1c1c;--ink:#1c1c1c;--muted:#55525e;--line:#cfcbc2;--panel:#fff;--frame:#e9e5dc;--plate:#f4f1ea;--hi:#9a4a2c;--pink:#9a4a2c;color-scheme:light}
+html:not(.t-paper):not(.t-wall).m-light.hc{--chalk:#000;--ink:#000;--muted:#000;--line:#000;--plate:#fff}
+html:not(.t-paper):not(.t-wall).m-light .grain{opacity:.08;filter:invert(1)}
+html:not(.t-paper):not(.t-wall).m-light .segments i{background:rgba(28,28,28,.18)}
+html:not(.t-paper):not(.t-wall).m-light .segments b{background:#1c1c1c}
+html:not(.t-paper):not(.t-wall).m-light .dots i{background:#c9c5bc}
+html:not(.t-paper):not(.t-wall).m-light .dots i.on{background:#1c1c1c}
+html:not(.t-paper):not(.t-wall).m-light .tog[aria-pressed=true]{background:#1c1c1c;color:#f4f1ea;border-color:#1c1c1c}
+
+/* Paper, dark mode: a charcoal page with pale pills; the band from Looking down turns light. */
+.t-paper.m-dark{--bg:#121212;--ink:#f3f2ee;--chalk:#f3f2ee;--night:#121212;--muted:#a3a19b;--soft:#a3a19b;--line:#2b2b2b;--panel:#2b2b2b;color-scheme:dark}
+.t-paper.m-dark.hc{--muted:#e2e0da;--soft:#e2e0da;--line:#8d8b86}
+.t-paper.m-dark #on-the-wall,.t-paper.m-dark #on-the-wall~.side,.t-paper.m-dark .credit,.t-paper.m-dark .hello{--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#6b6a66;--soft:#6b6a66;--panel:#dedcd6;--line:#d6d4ce;background:#f3f2ee;color:#0d0d0d}
+.t-paper.m-dark #on-the-wall .tag,.t-paper.m-dark #on-the-wall~.side .tag{color:#0d0d0d}
+@media(hover:hover){.t-paper.m-dark #on-the-wall .shelf>li:hover .tag,.t-paper.m-dark #on-the-wall~.side .shelf>li:hover .tag{background:#0d0d0d;color:#f3f2ee}}
+.t-paper.m-dark .credit{border-top-color:#d6d4ce}
+.t-paper.m-dark .credit p{color:#6b6a66}
+.t-paper.m-dark .credit a{color:#0d0d0d}
+.t-paper.m-dark .hello a[data-mail]{background:#0d0d0d;color:#f3f2ee}
+/* The fun pages flip with the band: light in dark mode. Listening trends keeps its dark charts. */
+.t-paper.m-dark body.fun:not(:has(.wrapped)){--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#6b6a66;--soft:#6b6a66;--panel:#dedcd6;--line:#d6d4ce;background:#f3f2ee;color:#0d0d0d}
+html.t-paper.m-dark:has(body.fun:not(:has(.wrapped))){background:#f3f2ee}
+.t-paper.m-dark body.fun:not(:has(.wrapped)) .pillish,.t-paper.m-dark body.fun:not(:has(.wrapped)) .page .btn{background:#0d0d0d;color:#f3f2ee}
+.t-paper.m-dark .wall:has(a:hover) a:not(:hover) span{color:#a3a19b}
+
+/* Sketchbook, dark mode: a gray chalkboard with chalk-white ink. The mats stay bright. */
+.t-wall.m-dark{--bg:#2c2e30;--ink:#eeece6;--chalk:#eeece6;--night:#2c2e30;--muted:#bdbbb5;--soft:#bdbbb5;--line:#eeece6;--panel:#2c2e30;--pink:#ff9b8a;--hi:#ff9b8a;color-scheme:dark}
+.t-wall.m-dark.hc{--ink:#fff;--chalk:#fff;--muted:#fff;--line:#fff}
+.t-wall.m-dark body{background:#2c2e30}
+.t-wall.m-dark .lookbox{--night:#2c2e30;--chalk:#eeece6;--muted:#bdbbb5}
+.t-wall.m-dark .lb-close{background:#eeece6;color:#2c2e30}
+.t-wall.m-dark .caret-note svg path{stroke:var(--ink)}
+@media(max-width:700px){.t-wall.m-dark .masthead{background:#2c2e30}}
+/* Listening trends draws light charts, so in the glow look it stays dark in light mode too. */
+html:not(.t-paper):not(.t-wall).m-light:has(.wrapped){--night:#1c1c1c;--bg:#1c1c1c;--chalk:#f4f1ea;--ink:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--panel:#252528;--frame:#2a2a2e;--plate:#1c1c1c;--hi:#e8a48a;--pink:#e8a48a;color-scheme:dark}
+html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .grain{opacity:.14;filter:none}
+html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .segments i{background:rgba(244,241,234,.28)}
+html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .segments b{background:#f4f1ea}

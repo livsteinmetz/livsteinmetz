@@ -6,7 +6,8 @@ const root = document.documentElement;
 const LOOKS = ['', 'paper', 'wall'];
 const trends = location.pathname.startsWith('/listening/trends');
 const current = () => LOOKS.find((l) => l && root.classList.contains(`t-${l}`)) || '';
-const still = () => root.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion follows the switch (which starts from the device's reduce-motion setting).
+const still = () => root.classList.contains('calm');
 
 // The bead slides to whichever pill you point at, and fades when you leave the group.
 document.querySelectorAll('.masthead nav, .masthead .toggles').forEach((g) => {
@@ -91,7 +92,7 @@ addEventListener('scroll', () => requestAnimationFrame(dock), { passive: true })
 const menuBtn = document.getElementById('site-menu-btn'), menu = document.getElementById('site-menu');
 const syncTools = () => menu?.querySelectorAll('[data-proxy]').forEach((b) => {
   const real = document.getElementById(b.dataset.proxy);
-  if (real && b.dataset.proxy !== 'roll') { b.textContent = real.textContent; b.setAttribute('aria-pressed', real.getAttribute('aria-pressed')); }
+  if (real && b.dataset.proxy !== 'roll' && b.dataset.proxy !== 'mode') { b.textContent = real.textContent; b.setAttribute('aria-pressed', real.getAttribute('aria-pressed')); }
 });
 const setMenu = (open) => {
   if (!menu) return;
@@ -109,10 +110,10 @@ menu?.querySelectorAll('[data-proxy]').forEach((b) => b.addEventListener('click'
 matchMedia('(min-width: 701px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
 
 // Ink marks belong to the wall look.
-const apply = (look) => {
+const apply = (look, keep) => {
   LOOKS.forEach((l) => l && root.classList.toggle(`t-${l}`, l === look));
-  try { if (look) localStorage.setItem('theme', look); else localStorage.removeItem('theme'); } catch (e) { /* storage blocked, the look lasts for this page */ }
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', root.classList.contains('t-paper') ? '#f3f2ee' : root.classList.contains('t-wall') ? '#ffffff' : '#16161a');
+  if (!keep) { try { if (look) localStorage.setItem('theme', look); else localStorage.removeItem('theme'); } catch (e) { /* storage blocked, the look lasts for this page */ } }
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
   marks(root.classList.contains('t-wall'));
   dispatchEvent(new Event('looks'));
   requestAnimationFrame(settle);
@@ -198,3 +199,25 @@ async function roll(from) {
   toast(words);
 }
 document.getElementById('roll')?.addEventListener('click', (e) => roll(e.currentTarget));
+
+// Light and dark. Each look has both; the switch shows the sun in dark mode and the moon in light mode.
+const modeBtn = document.getElementById('mode');
+const showMode = () => {
+  const dark = root.classList.contains('m-dark'), label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  document.querySelectorAll('#mode, [data-proxy=mode]').forEach((b) => { b.setAttribute('aria-label', label); b.title = label; });
+};
+const setMode = (m) => {
+  root.classList.toggle('m-dark', m === 'dark'); root.classList.toggle('m-light', m === 'light');
+  try { localStorage.setItem('mode', m); } catch (e) { /* this visit only */ }
+  showMode(); marks(root.classList.contains('t-wall')); apply(current(), true);
+};
+modeBtn?.addEventListener('click', () => {
+  const next = root.classList.contains('m-dark') ? 'light' : 'dark';
+  if (!still() && document.startViewTransition) document.startViewTransition(() => setMode(next)); else setMode(next);
+});
+// Until someone picks, follow the device as it changes (sunset, a system switch).
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let m = ''; try { m = localStorage.getItem('mode') || ''; } catch (err) { /* follow the device */ }
+  if (!m) { root.classList.toggle('m-dark', e.matches); root.classList.toggle('m-light', !e.matches); showMode(); marks(root.classList.contains('t-wall')); }
+});
+showMode();
