@@ -85,6 +85,8 @@ const syncTools = () => menu?.querySelectorAll('[data-proxy]').forEach((b) => {
 const setMenu = (open) => {
   if (!menu) return;
   menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+  // While the menu is open the page behind it is out of reach, so Tab stays inside the menu.
+  [...document.body.children].forEach((el) => { if (el !== menu && !el.contains(menuBtn) && el.tagName !== 'SCRIPT') el.inert = open; });
   document.body.style.overflow = open ? 'hidden' : '';
   if (open) { syncTools(); menu.querySelector('a').focus({ preventScroll: true }); }
 };

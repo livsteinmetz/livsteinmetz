@@ -478,3 +478,11 @@ html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments b,.t-paper.
 /* The mats stay bright in both modes, so anything written on them is always dark. */
 .t-wall .shelf>li{color:#222}
 .t-wall.hc .shelf>li{color:#000}
+
+/* Accessibility */
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* "(still true!)" stays readable to screen readers in the sketchbook look, where the margin note shows it instead. */
+.t-wall .paren{display:inline!important;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+/* Every control in the bar is at least 24px square to tap or click (WCAG 2.5.8), icons get 32px. */
+.t-wall .tog.die,.t-wall .tog.mode{min-width:32px;justify-content:center;display:inline-grid;place-items:center}
+.masthead .mark,.masthead nav a{min-height:24px;display:inline-flex;align-items:center}
