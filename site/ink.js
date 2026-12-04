@@ -3,7 +3,7 @@
 const NS = 'http://www.w3.org/2000/svg';
 // The ink follows the page: pencil black on white, chalk on the dark board.
 const inkColor = () => getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#222222';
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+const still = { get matches() { return document.documentElement.classList.contains('calm'); } };
 
 // Seeded wobble, so a mark looks the same on every visit.
 const rng = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);

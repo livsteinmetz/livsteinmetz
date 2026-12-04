@@ -457,7 +457,7 @@ function drawGlobe(s, me) {
   };
   // Keep the active ring pulsing while the scene is on screen.
   const pulse = () => { if (!sceneEl.hidden && sceneEl.getBoundingClientRect().top < innerHeight && sceneEl.getBoundingClientRect().bottom > 0) render(...last); requestAnimationFrame(pulse); };
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(pulse);
+  if (!document.documentElement.classList.contains('calm')) requestAnimationFrame(pulse);
   $('globe-sound').hidden = !Object.keys(world.clips || {}).length;
 }
 
@@ -564,7 +564,7 @@ function drawLibrary(l) {
 
 // Scroll drives everything: each scene pins, and its charts draw as you move
 // through it. With reduced motion the scenes stay finished and nothing pins.
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = document.documentElement.classList.contains('calm');
 const scenes = [...document.querySelectorAll('.scene:not(.static)')];
 scenes.forEach((el) => {
   const pin = document.createElement('div');
@@ -608,7 +608,7 @@ const load = async (code) => { const r = await fetch(`/l/${await keyFor(code)}.j
 const logView = (email) => fetch('https://firestore.googleapis.com/v1/projects/livsteinmetz-bb868/databases/(default)/documents/views', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { email: { stringValue: email.slice(0, 200) }, at: { timestampValue: new Date().toISOString() } } }) }).catch(() => {});
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* fine */ } } };
 let mine = null;
-const go = () => (nudge(), $('deck')).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+const go = () => (nudge(), $('deck')).scrollIntoView({ behavior: document.documentElement.classList.contains('calm') ? 'auto' : 'smooth' });
 const open = (data) => { weather = data.weather; world = data.world; mine = data.history; $('gate').hidden = true; draw(mine, 'mine'); $('reset').hidden = false; };
 // Always open at the top, even if the browser remembers an old scroll spot.
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';

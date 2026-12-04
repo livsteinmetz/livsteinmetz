@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const room = $('room');
 const songs = JSON.parse($('songs').textContent);
-const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+const quiet = { get matches() { return document.documentElement.classList.contains('calm'); } };
 
 // Seeded random, so each playlist keeps the same order between visits.
 let seed = [...room.dataset.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);

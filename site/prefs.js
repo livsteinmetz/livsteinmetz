@@ -1,11 +1,11 @@
 // Display choices are applied before the page paints, so it never flashes the wrong way.
-// Motion follows the system setting until someone picks; high contrast follows prefers-contrast the same way.
 (() => {
   const root = document.documentElement;
   let p = {};
   try { p = JSON.parse(localStorage.getItem('display') || '{}'); } catch (e) { /* storage blocked, use system settings */ }
-  const still = p.motion === undefined ? matchMedia('(prefers-reduced-motion: reduce)').matches : !p.motion;
-  const hc = p.contrast === undefined ? matchMedia('(prefers-contrast: more)').matches : p.contrast;
+  // Motion starts on and high contrast starts off for everyone; the switches in the bar change them and are remembered.
+  const still = p.motion === undefined ? false : !p.motion;
+  const hc = p.contrast === undefined ? false : p.contrast;
   root.classList.toggle('calm', still);
   root.classList.toggle('hc', hc);
   // The look someone rolled with the die, kept for their next visit.

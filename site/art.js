@@ -195,13 +195,13 @@ if (typeof document !== 'undefined') {
   addEventListener('load', () => fit());
 
   // Clips play while they're on screen, unless motion is reduced.
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.documentElement.classList.contains('calm')) {
     const vio = new IntersectionObserver((es) => es.forEach((e) => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { threshold: 0.3 });
     document.querySelectorAll('video[data-auto]').forEach((v) => vio.observe(v));
   } else document.querySelectorAll('video[data-auto]').forEach((v) => { v.controls = true; });
 
   // A loupe that follows the cursor, using the same IIIF tiles at a closer scale.
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const still = document.documentElement.classList.contains('calm');
   if (matchMedia('(hover: hover)').matches && !still) {
     const R = 96, ZOOM = 5;
     document.querySelectorAll('.cover.has-art').forEach((c) => {

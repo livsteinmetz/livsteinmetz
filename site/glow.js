@@ -1,6 +1,6 @@
 // The display toggles, the glow behind the home page, and the small cues that say there's more to see.
 const root = document.documentElement;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const reduce = { get matches() { return document.documentElement.classList.contains('calm'); } };
 const calm = () => root.classList.contains('calm');
 
 // Motion and high contrast, remembered for the next visit.

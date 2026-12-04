@@ -94,7 +94,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .btn{display:inline-block;margin-top:18px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 22px;text-decoration:none;font-weight:600}.btn:hover{color:var(--bg);background:var(--hi)}
 .play{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}.play iframe{width:100%;height:352px;border:0}
 @media(max-width:760px){.detail{grid-template-columns:1fr}.stage{flex-basis:100%}.track{font-size:1.375rem}.shelf>a{flex-basis:74vw}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}@view-transition{navigation:none}}
+.calm *{transition:none!important}
 .lookbox{border:0;padding:0;background:var(--bg);color:var(--ink);max-width:min(92vw,1100px)}.lookbox::backdrop{background:var(--bg)}.lookbox img{display:block;max-width:100%;max-height:82vh;margin:auto}.lookbox p{margin:10px 0 0;font-size:.9375rem}
 .still.trends-card{aspect-ratio:1;position:relative;background:#16246e}.trends-card img{width:100%;height:100%;object-fit:cover;object-position:50% 75%}
 .still .crop:not(.fill) img{transform:none;object-fit:fill;transition:none}
@@ -114,7 +114,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 @keyframes spin{from{transform:translateX(16%) rotate(0)}to{transform:translateX(16%) rotate(360deg)}}
 .look:hover .still img{transform:scale(3)}
 }
-@media(prefers-reduced-motion:reduce){.hang:hover .disc{transform:none}}
+.calm .hang:hover .disc{transform:none}
 #site-content{overflow-x:clip}
 .tracks-list{margin:0;padding-left:1.6em;font-size:1.0625rem;line-height:1.3}.tracks-list li{padding:5px 0}.tracks-list b{font-weight:500;display:block}
 #scene-clock:not(.x) rect{transform-box:fill-box}
@@ -152,7 +152,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .wall{width:100%;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));max-height:100%;overflow:hidden;align-content:center}
 .poem .pin{text-align:center}.kicker{margin:0 auto 20px!important}.poem blockquote{font:400 clamp(38px,7vw,110px)/1.05 "Bodoni Moda",Didot,Georgia,serif;color:#16246e;margin:0 auto 28px;max-width:1100px;text-wrap:balance}
 @media(max-width:800px){.tracks-list{columns:1}.scene{height:200svh}.scroll{overflow-x:auto}.scroll svg{min-width:640px;height:auto}}
-@media(prefers-reduced-motion:reduce){.scene{height:auto}.pin{position:static;height:auto;min-height:80svh}#progress{display:none}}
+.calm .scene{height:auto}.calm .pin{position:static;height:auto;min-height:80svh}.calm #progress{display:none}
 .today-words{font:500 clamp(20px,2.4vw,30px)/1.25 var(--sans)!important;color:#000!important;margin:0 auto 10px!important;max-width:32em}#today-song{font-size:1.0625rem}
 .likes,.talks{margin:0 0 1.5em;padding-left:1.1em}.likes li,.talks li{margin:.3em 0;padding-left:.2em}.likes li::marker,.talks li::marker{color:#c9321a}
 .scene.long{height:820svh}#river-plate svg,#days-plate svg{height:auto;max-height:68svh}
@@ -160,7 +160,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .day{opacity:clamp(0,(var(--p)*1.7 - var(--t))*10,1)}
 #scene-river .scene-copy h2,#scene-days .scene-copy h2{font-size:clamp(24px,3.2vw,42px);min-height:2.4em;display:flex;align-items:flex-end;justify-content:center}
 @media(max-width:800px){.scene.long{height:600svh}}
-@media(prefers-reduced-motion:reduce){.scene.long{height:auto}#river-plate .band,#days-streak,#days-peak{transition:none}}
+.calm .scene.long{height:auto}.calm #river-plate .band,.calm #days-streak,.calm #days-peak{transition:none}
 #weather-plate svg circle{transition:opacity .35s}
 #weather-plate svg[data-focus="rain"] circle:not(.w-rain),#weather-plate svg[data-focus="snow"] circle:not(.w-snow),#weather-plate svg[data-focus="hot"] circle:not(.w-hot),#weather-plate svg[data-focus="cold"] circle:not(.w-cold){opacity:.08}
 #rings .ridge{transition:opacity .4s}#sun{transition:opacity .5s}#season-band{transition:x .4s}
@@ -182,7 +182,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .outlinebtn{font:inherit;font-size:.9375rem;font-weight:600;background:#fff;border:1px solid #16246e;color:#16246e;padding:9px 16px;cursor:pointer}.outlinebtn:hover{background:#16246e;color:#fff}.outlinebtn:focus-visible{outline:2px solid #c9321a;outline-offset:2px}
 .wrapped-head .lede{max-width:40em;margin:8px 0 0;font-size:1rem;line-height:1.45;color:#444}
 .scroll-cue{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));z-index:30;margin:0;padding:8px 16px 8px 14px;background:#16246e;color:#fff;font-size:.875rem;border-radius:999px;opacity:0;transform:translate(-50%,8px);transition:opacity .3s,transform .3s;pointer-events:none}.scroll-cue::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}.scroll-cue.on{opacity:1;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){.scroll-cue{transition:none}}
+.calm .scroll-cue{transition:none}
 .trends-card .drawn{inset:0}
 .detail.project header .back{margin:0 0 .5em;font-size:.9375rem}
 /* Playlist pages: song titles placed in open space over a slowly changing color.
@@ -233,8 +233,8 @@ h3.ctitle{margin:0;font-weight:inherit}
 .room .hint{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px}
 .room .nudge{width:30px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
-@media (prefers-reduced-motion:reduce){.room .nudge{animation:none}}
-@media (prefers-reduced-motion:reduce){.room{animation:none}}
+.calm .room .nudge{animation:none}
+.calm .room{animation:none}
 .wall{list-style:none;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px}
 .wall a{display:block;color:inherit;text-decoration:none}
 .wall img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
@@ -249,7 +249,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .whole .pane{position:absolute;transform-origin:0 0;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .whole .pane img{position:absolute;max-width:none}
 .peek .jt,.peek .ctitle,.peek .ctag,.peek .drawn,.peek .words,.peek .tag-strip{opacity:0;transition:opacity .2s}
-@media(prefers-reduced-motion:reduce){.whole .pane{transition:none}}
+.calm .whole .pane{transition:none}
 ::view-transition-group(*){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 /* The glow and the cues on the home page. */
 #field{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;filter:blur(7px);pointer-events:none}
@@ -327,7 +327,7 @@ h3.ctitle{margin:0;font-weight:inherit}
 .calm .next .arrow,.calm .eq i{animation:none}
 .calm .hero .line,.calm .rise{transform:none;opacity:1;transition:none}
 .calm .cc{transition:none}
-@media(prefers-reduced-motion:reduce){.next .arrow,.eq i{animation:none}.hero .line,.rise{transform:none;opacity:1;transition:none}.cc{transition:none}}
+.calm .next .arrow,.calm .eq i{animation:none}.calm .hero .line,.calm .rise{transform:none;opacity:1;transition:none}.calm .cc{transition:none}
 .masthead nav{order:2}.toggles{order:3}
 @media(max-width:640px){.shelf>li,.cc-li,.cards .frame{flex-basis:72vw}.masthead{gap:10px}.masthead nav a,.masthead .mark{padding:7px 9px}.masthead nav{gap:2px}.toggles{flex-basis:100%}.tog{min-height:36px;padding:8px 12px}.hint{margin-left:0}}
 /* Story segments only on phones, where the page reads like a story. */
