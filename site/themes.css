@@ -150,7 +150,7 @@ svg.ink.draw path:nth-child(even){animation-delay:.2s}
 svg.ink.drawn path{stroke-dashoffset:0}
 @keyframes ink{to{stroke-dashoffset:0}}
 html:not(.t-wall) svg.ink{display:none}
-.t-wall.hc svg.ink path{stroke:#000}
+.t-wall.hc svg.ink path{stroke:var(--ink)}
 @media(max-width:700px){.t-wall .masthead{padding:14px var(--gutter);background:#fff}}
 /* The glow's layering rule would otherwise pull these back into the page flow. */
 @media(max-width:700px){
@@ -470,3 +470,8 @@ html.t-wall.m-dark:has(body.fun .wrapped){background:#2c2e30}
 html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments i,.t-paper.m-dark body:has(.wrapped) .segments i,.t-wall:not(.m-dark) body:has(.wrapped) .segments i{background:rgba(0,0,0,.15)}
 html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments b,.t-paper.m-dark body:has(.wrapped) .segments b{background:#1c1c1c}
 .t-wall:not(.m-dark) body:has(.wrapped) .segments b{background:#16246e}
+/* Sketchbook toggles: underlined means on, plain means off. */
+.t-wall .tog:not(.die){text-decoration:none;border-bottom:0}
+.t-wall .tog:not(.die)[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.t-wall .tog:not(.die)[aria-pressed=false]{opacity:.75}
+.t-wall .tog:not(.die):hover{opacity:1}
