@@ -77,6 +77,7 @@ const apply = (look) => {
   try { if (look) localStorage.setItem('theme', look); else localStorage.removeItem('theme'); } catch (e) { /* storage blocked, the look lasts for this page */ }
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', root.classList.contains('t-paper') ? '#f3f2ee' : root.classList.contains('t-wall') ? '#ffffff' : '#16161a');
   marks(root.classList.contains('t-wall'));
+  dispatchEvent(new Event('looks'));
   requestAnimationFrame(() => { fit(); tuck(); });
 };
 marks(root.classList.contains('t-wall'));

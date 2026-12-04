@@ -42,8 +42,26 @@ export const scaleFor = (regionW, boxW) => {
   return want >= 4 ? 4 : want >= 2 ? 2 : 1;
 };
 
+// A crop is chosen for a square tile. When the tile is another shape (the wall look's tall covers), trim the crop
+// to the tile's shape around its center so the painting is never stretched.
+const fitCrop = (crop, w, h, box) => {
+  let [cx, cy, cw, ch] = crop;
+  if (!box || !isFinite(box)) return crop;
+  const region = (cw * w) / (ch * h), clamp = (v, n) => Math.max(0, Math.min(1 - n, v));
+  // Grow the crop where the painting allows, so it shows more and stays sharp; trim only when it can't.
+  if (box < region) {
+    const taller = (cw * w) / (box * h);
+    if (taller <= 1) { cy = clamp(cy + (ch - taller) / 2, taller); ch = taller; } else { const n = (ch * h * box) / w; cx += (cw - n) / 2; cw = n; }
+  } else if (box > region) {
+    const wider = (ch * h * box) / w;
+    if (wider <= 1) { cx = clamp(cx + (cw - wider) / 2, wider); cw = wider; } else { const n = (cw * w) / (box * h); cy += (ch - n) / 2; ch = n; }
+  }
+  return [cx, cy, cw, ch];
+};
+
 function paint(el) {
-  const crop = el.dataset.crop.split(',').map(Number);
+  const crop = fitCrop(el.dataset.crop.split(',').map(Number), +el.dataset.w, +el.dataset.h, el.clientWidth / el.clientHeight);
+  el.dataset.fit = crop.join(',');
   const a = { id: el.dataset.barnes, w: +el.dataset.w, h: +el.dataset.h, crop };
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const sf = scaleFor(crop[2] * a.w, el.clientWidth * dpr);
@@ -60,6 +78,11 @@ if (typeof document !== 'undefined') {
     if (e.isIntersecting) { io.unobserve(e.target); paint(e.target); }
   }), { rootMargin: '300px' });
   document.querySelectorAll('.crop[data-barnes]').forEach((c) => io.observe(c));
+  // A new look can change a tile's shape, so painted crops are redrawn to fit it.
+  addEventListener('looks', () => requestAnimationFrame(() => document.querySelectorAll('.crop[data-barnes]').forEach((c) => {
+    if (!c.querySelector('img')) return;
+    c.querySelectorAll('img').forEach((i) => i.remove()); paint(c);
+  })));
 
   // Titles on flat covers shrink until they fit.
   const fit = (root = document) => root.querySelectorAll('.cover.flat .jt').forEach((t) => {
@@ -204,7 +227,7 @@ if (typeof document !== 'undefined') {
         lens = document.createElement('span'); lens.className = 'loupe';
         // Start the lens with the tiles already on the cover, so it never opens on an empty patch.
         z = src.cloneNode(true); lens.append(z); src.after(lens);
-        const crop = z.dataset.crop.split(',').map(Number);
+        const crop = (z.dataset.fit || z.dataset.crop).split(',').map(Number);
         all = tiles({ id: z.dataset.barnes, w: +z.dataset.w, h: +z.dataset.h, crop }, 1); done = new Set();
         const r = c.getBoundingClientRect();
         reveal(e.clientX - r.left, e.clientY - r.top);
@@ -301,7 +324,7 @@ if (typeof document !== 'undefined') {
       pane.append(i);
     }
     // Start exactly on the crop, so the pull back begins from what was on screen.
-    const [cx, cy, cw] = crop.dataset.crop.split(',').map(Number);
+    const [cx, cy, cw] = (crop.dataset.fit || crop.dataset.crop).split(',').map(Number);
     const k = box.width / (cw * fw);
     pane.style.transform = `translate(${-(box.width - fw) / 2 - cx * fw * k}px,${-(box.height - fh) / 2 - cy * fh * k}px) scale(${k})`;
     return pane;
