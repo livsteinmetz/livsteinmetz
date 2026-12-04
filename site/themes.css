@@ -486,3 +486,10 @@ html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments b,.t-paper.
 /* Every control in the bar is at least 24px square to tap or click (WCAG 2.5.8), icons get 32px. */
 .t-wall .tog.die,.t-wall .tog.mode{min-width:32px;justify-content:center;display:inline-grid;place-items:center}
 .masthead .mark,.masthead nav a{min-height:24px;display:inline-flex;align-items:center}
+/* The little note that points at the die. */
+.die-tip{position:fixed;z-index:62;margin:0;background:var(--ink);color:var(--bg);font:600 14px/1.2 var(--sans);padding:10px 14px;border-radius:12px;animation:tip-in .35s cubic-bezier(.2,.8,.2,1);transition:opacity .35s;cursor:pointer;max-width:220px}
+.die-tip::before{content:"";position:absolute;top:-6px;right:var(--tail,14px);width:12px;height:12px;background:inherit;transform:rotate(45deg);border-radius:2px}
+.die-tip.gone{opacity:0}
+.t-wall .die-tip{font:italic 400 1.25rem/1.1 var(--serif);border-radius:4px}
+@keyframes tip-in{from{opacity:0;transform:translateY(-6px)}}
+.calm .die-tip{animation:none}

@@ -127,17 +127,30 @@ const face = (n) => `<i>${Array.from({ length: 9 }, (_, k) => (PIPS[n - 1].inclu
 // Which way the cube faces when each number lands on top, toward the viewer.
 const REST = { 1: [0, 0], 2: [90, 0], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [0, 180] };
 
+// Six faces, six looks: each look in light and dark.
+const FACES = { 1: ['', 'dark'], 2: ['', 'light'], 3: ['paper', 'light'], 4: ['paper', 'dark'], 5: ['wall', 'light'], 6: ['wall', 'dark'] };
+const curMode = () => (root.classList.contains('m-dark') ? 'dark' : 'light');
 let busy = false;
 async function roll(from) {
   if (busy) return;
-  const others = LOOKS.filter((l) => l !== current());
-  const next = others[Math.floor(Math.random() * others.length)];
-  const words = 'A new look. Roll again anytime.';
+  try { localStorage.setItem('rolled', '1'); } catch (e) { /* fine */ }
+  document.querySelector('.die-tip')?.remove();
+  const n = 1 + Math.floor(Math.random() * 6), [look, mode] = FACES[n];
+  const same = look === current() && mode === curMode();
+  const words = same ? `You rolled a ${n} again.` : `You rolled a ${n}.`;
+  const applyRoll = () => {
+    root.classList.toggle('m-dark', mode === 'dark'); root.classList.toggle('m-light', mode === 'light');
+    try { localStorage.setItem('mode', mode); } catch (e) { /* this visit only */ }
+    showMode(); apply(look);
+  };
+  if (same) {
+    if (still()) { toast(words); return; }
+  }
   // With motion off there's no throw, just a soft crossfade to the new look, so the change still reads.
   if (still()) {
     const veil = Object.assign(document.createElement('div'), { className: 'die-veil' });
     veil.style.background = getComputedStyle(document.body).backgroundColor;
-    document.body.append(veil); apply(next);
+    document.body.append(veil); applyRoll();
     veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => veil.remove());
     toast(words); return;
   }
@@ -146,7 +159,6 @@ async function roll(from) {
   const r = from.getBoundingClientRect(), size = 72;
   const sx = r.left + r.width / 2 - size / 2, sy = r.top + r.height / 2 - size / 2;
   const ex = innerWidth / 2 - size / 2, ey = innerHeight / 2 - size / 2;
-  const n = 1 + Math.floor(Math.random() * 6);
   const wrap = document.createElement('div');
   wrap.className = 'die-throw'; wrap.setAttribute('aria-hidden', 'true');
   wrap.innerHTML = `<div class="die-cube">${[1, 6, 3, 4, 5, 2].map(face).join('')}</div>`;
@@ -177,8 +189,12 @@ async function roll(from) {
 
   // The new look opens in a circle from the die, and the die goes with the old one.
   // Browsers without view transitions get a quick fade from the die instead of the circle.
+  if (same) {
+    await wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, delay: 250, fill: 'forwards' }).finished.catch(() => {});
+    wrap.remove(); shadow.remove(); busy = false; toast(words); return;
+  }
   if (!document.startViewTransition) {
-    apply(next);
+    applyRoll();
     const veil = Object.assign(document.createElement('div'), { className: 'die-veil' });
     document.body.append(veil);
     wrap.animate([{ opacity: 1 }, { opacity: 0, transform: getComputedStyle(wrap).transform + ' scale(1.6)' }], { duration: 400, fill: 'forwards' });
@@ -187,7 +203,7 @@ async function roll(from) {
     busy = false; toast(words); return;
   }
   root.classList.add('vt-die');
-  const t = document.startViewTransition(() => { wrap.remove(); shadow.remove(); apply(next); });
+  const t = document.startViewTransition(() => { wrap.remove(); shadow.remove(); applyRoll(); });
   await t.ready;
   const cx = innerWidth / 2, cy = innerHeight / 2, rad = Math.hypot(cx, cy);
   const open = root.animate({ clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${rad}px at ${cx}px ${cy}px)`] }, { duration: 850, easing: 'cubic-bezier(.6,0,.2,1)', pseudoElement: '::view-transition-new(root)' });
@@ -220,3 +236,31 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
   if (!m) { root.classList.toggle('m-dark', e.matches); root.classList.toggle('m-light', !e.matches); showMode(); marks(root.classList.contains('t-wall')); }
 });
 showMode();
+
+// After someone has spent a little while on the site without ever rolling, a small note points at the die, once a visit.
+(() => {
+  let rolled = false, shown = false, spent = 0;
+  try { rolled = localStorage.getItem('rolled') === '1'; shown = sessionStorage.getItem('die-tip') === '1'; spent = +(sessionStorage.getItem('spent') || 0); } catch (e) { return; }
+  if (rolled || shown) return;
+  const tick = setInterval(() => {
+    if (document.hidden) return;
+    spent += 5; try { sessionStorage.setItem('spent', String(spent)); } catch (e) { /* fine */ }
+    if (spent < 45 || busy || (menu && !menu.hidden)) return;
+    clearInterval(tick);
+    const phone = !matchMedia('(min-width: 701px)').matches;
+    const target = phone ? menuBtn : document.getElementById('roll');
+    if (!target || !target.offsetParent) return;
+    try { sessionStorage.setItem('die-tip', '1'); } catch (e) { /* fine */ }
+    const tip = Object.assign(document.createElement('p'), { className: 'die-tip', textContent: phone ? 'There’s a die in here.' : 'Psst. Roll me.' });
+    tip.setAttribute('role', 'status');
+    document.body.append(tip);
+    const r = target.getBoundingClientRect();
+    tip.style.top = `${r.bottom + 12}px`;
+    tip.style.right = `${Math.max(12, innerWidth - r.right - 6)}px`;
+    tip.style.setProperty('--tail', `${Math.max(14, innerWidth - r.right + r.width / 2 - Math.max(12, innerWidth - r.right - 6) - 7)}px`);
+    const bye = () => { tip.classList.add('gone'); setTimeout(() => tip.remove(), 400); removeEventListener('scroll', bye); };
+    setTimeout(bye, 7000);
+    tip.addEventListener('click', bye);
+    target.addEventListener('click', bye, { once: true });
+  }, 5000);
+})();
