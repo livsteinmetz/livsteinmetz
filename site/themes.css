@@ -493,3 +493,9 @@ html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments b,.t-paper.
 .t-wall .die-tip{font:italic 400 1.25rem/1.1 var(--serif);border-radius:4px}
 @keyframes tip-in{from{opacity:0;transform:translateY(-6px)}}
 .calm .die-tip{animation:none}
+.shuffle{margin-left:12px;vertical-align:middle;display:inline-flex;align-items:center}
+.shuffle:hover{background:var(--chalk);color:var(--night);border-color:var(--chalk)}
+.t-paper .shuffle{font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;background:var(--panel);color:var(--ink);border:0}
+.t-wall .shuffle{background:none;border:0;padding:4px 0;font:500 15px/1 var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.t-wall .shuffle:hover{background:none;color:var(--ink)}
+.shelf>li[hidden]{display:none!important}

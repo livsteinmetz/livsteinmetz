@@ -264,3 +264,27 @@ showMode();
     target.addEventListener('click', bye, { once: true });
   }, 5000);
 })();
+
+// Show me more: the Looking shelf holds three sets of twelve paintings and steps to the next set, back to the first after the last.
+(() => {
+  const btn = document.querySelector('.shuffle'), shelf = document.querySelector('#on-the-wall .shelf'), status = document.getElementById('wall-status');
+  if (!btn || !shelf) return;
+  const items = [...shelf.children], sets = new Set(items.map((li) => li.dataset.set)).size;
+  let at = 0;
+  const swap = () => {
+    at = (at + 1) % sets;
+    items.forEach((li) => { li.hidden = li.dataset.set !== String(at); });
+    shelf.scrollLeft = 0;
+    if (status) status.textContent = `Showing ${items.filter((li) => !li.hidden).length} more paintings.`;
+    dispatchEvent(new Event('resize'));
+  };
+  btn.addEventListener('click', () => {
+    if (still() || !shelf.animate) { swap(); return; }
+    const out = shelf.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+    out.finished.then(() => {
+      swap();
+      out.cancel();
+      shelf.animate([{ opacity: 0, translate: '24px 0' }, { opacity: 1, translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+  });
+})();

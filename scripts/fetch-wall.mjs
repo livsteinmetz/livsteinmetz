@@ -2,7 +2,8 @@
 // A failed request keeps the last saved wall, so this never stops a build.
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 const ARTISTS = ['Odilon Redon', 'James McNeill Whistler', 'Joseph Mallord William Turner', 'Paul Gauguin', 'James Ensor', 'Vincent van Gogh', 'Claude Monet', 'Edmond François Aman-Jean', 'Pierre Puvis de Chavannes', 'Henri Fantin-Latour'];
-const COUNT = 12;
+// Twelve on the shelf, and two more sets of twelve behind them for the shuffle button.
+const SHOWN = 12, COUNT = SHOWN * 3;
 const day = Math.floor(Date.now() / 864e5);
 const pool = [];
 const get = async (url) => { const r = await fetch(url, { headers: { 'User-Agent': 'livsteinmetz-site-build' } }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); };
