@@ -499,3 +499,6 @@ html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments b,.t-paper.
 .t-wall .shuffle{background:none;border:0;padding:4px 0;font:500 15px/1 var(--sans);color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 .t-wall .shuffle:hover{background:none;color:var(--ink)}
 .shelf>li[hidden]{display:none!important}
+/* Shuffle is just its icon, a round button like the die. */
+.shuffle{width:36px;height:36px;min-height:36px;padding:0!important;justify-content:center;border-radius:999px!important}
+.t-wall .shuffle{width:32px;height:32px;text-decoration:none}
