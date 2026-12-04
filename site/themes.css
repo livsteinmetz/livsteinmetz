@@ -475,3 +475,6 @@ html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments b,.t-paper.
 .t-wall .tog:not(.die)[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 .t-wall .tog:not(.die)[aria-pressed=false]{opacity:.75}
 .t-wall .tog:not(.die):hover{opacity:1}
+/* The mats stay bright in both modes, so anything written on them is always dark. */
+.t-wall .shelf>li{color:#222}
+.t-wall.hc .shelf>li{color:#000}
