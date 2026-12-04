@@ -1,7 +1,7 @@
 // Sketchbook marks for the wall look, in one soft ink: an underline under each section title, a ring around a phrase,
 // and a line from a project to the posts written about it. Drawn in once, the way a pen would.
 const NS = 'http://www.w3.org/2000/svg';
-const INK = '#16246e';
+const INK = '#222222';
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Seeded wobble, so a mark looks the same on every visit.

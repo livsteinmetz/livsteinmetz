@@ -107,7 +107,7 @@ html.vt-die::view-transition-new(root){z-index:2}
 }
 
 /* ------- Wall ------- */
-.t-wall{--bg:#fff;--ink:#16246e;--chalk:#16246e;--night:#fff;--muted:#3d4a8c;--line:#16246e;--panel:#fff;--plate:transparent;--pink:#c9321a;--hi:#c9321a;color-scheme:light}
+.t-wall{--bg:#fff;--ink:#222222;--chalk:#222222;--night:#fff;--muted:#5c5c5c;--line:#222222;--panel:#fff;--plate:transparent;--pink:#c9321a;--hi:#c9321a;color-scheme:light}
 .t-wall.hc{--ink:#000;--chalk:#000;--muted:#000;--line:#000}
 .t-wall body{background:#fff}
 .t-wall .masthead{padding:24px var(--gutter) 0;gap:10px 22px}
@@ -137,11 +137,11 @@ html.vt-die::view-transition-new(root){z-index:2}
 .t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n+4){--mat:#efa090}
 .t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n+5){--mat:#d9534a}
 .t-wall .side:nth-of-type(even) .shelf>li:nth-child(6n){--mat:#ef8f35}
-.t-wall .cc-a{color:#16246e}
-.t-wall .cc-a .cap,.t-wall .hang .cap{color:#16246e}
+.t-wall .cc-a{color:#222222}
+.t-wall .cc-a .cap,.t-wall .hang .cap{color:#222222}
 .t-wall .credit p{background:none}
-.t-wall .lookbox{--night:#fff;--chalk:#16246e;--muted:#3d4a8c}
-.t-wall .lb-close{background:#16246e;color:#fff}
+.t-wall .lookbox{--night:#fff;--chalk:#222222;--muted:#5c5c5c}
+.t-wall .lb-close{background:#222222;color:#fff}
 .t-wall .ink-o{padding:0 .22em;white-space:nowrap}
 svg.ink{position:absolute;overflow:visible;pointer-events:none;z-index:3}
 svg.ink path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len)}
@@ -346,9 +346,9 @@ body:has(.room) .masthead,body:has(.room) .site-menu{display:none!important}
 @media(max-width:700px){.t-wall .sidehead .mnote{flex-basis:100%;margin:4px 0 0}.t-wall .mnote{font-size:1.2rem}}
 @media(max-width:1099px){.t-wall .about .mnote::before,.t-wall .hello .mnote::before{transform:scaleY(-1);top:6px}}
 
-/* Listening trends: paper keeps it dark like the other fun pages; wall turns it navy, its ink color, with white charts. */
-.t-wall body.fun:has(.wrapped){--bg:#16246e;--ink:#fff;--chalk:#fff;--night:#16246e;--muted:#c9cdea;--soft:#c9cdea;--panel:#24338a;--line:#4a59a8;--plate:transparent;--pink:#ffb4a3;--hi:#ffb4a3;background:#16246e;color:#fff}
-html.t-wall:has(body.fun .wrapped){background:#16246e}
+/* Listening trends: paper keeps it dark like the other fun pages; wall turns it its pencil-black ink, with white charts. */
+.t-wall body.fun:has(.wrapped){--bg:#222222;--ink:#fff;--chalk:#fff;--night:#222222;--muted:#c8c8c8;--soft:#c8c8c8;--panel:#333333;--line:#555555;--plate:transparent;--pink:#ffb4a3;--hi:#ffb4a3;background:#222222;color:#fff}
+html.t-wall:has(body.fun .wrapped){background:#222222}
 .t-wall body:has(.wrapped) .tog,.t-wall body:has(.wrapped) .masthead a{color:#fff}
 @media(max-width:640px){.t-paper body:has(.wrapped) .segments,.t-wall body:has(.wrapped) .segments{display:flex!important}}
 .t-paper body:has(.wrapped) .segments i,.t-wall body:has(.wrapped) .segments i{background:rgba(255,255,255,.28)}
