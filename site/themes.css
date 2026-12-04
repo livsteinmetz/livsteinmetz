@@ -54,8 +54,8 @@ html.vt-die::view-transition-new(root){z-index:2}
 .t-wall #field,.t-wall .grain,.t-wall .segments,.t-wall .next{display:none!important}
 
 /* ------- Paper ------- */
-.t-paper{--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#6b6a66;--line:#d6d4ce;--panel:#dedcd6;--frame:transparent;--plate:transparent;--pink:#0d0d0d;--hi:#0d0d0d;--soft:#6b6a66;color-scheme:light}
-.t-paper.hc{--muted:#262626;--soft:#262626;--line:#8d8b86}
+.t-paper{--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#4f4e4a;--line:#d6d4ce;--panel:#dedcd6;--frame:transparent;--plate:transparent;--pink:#0d0d0d;--hi:#0d0d0d;--soft:#4f4e4a;color-scheme:light}
+.t-paper.hc{--muted:#262626;--soft:#262626;--line:#a3a19b}
 .t-paper :focus-visible{outline-color:#c4532f}
 .t-paper body{background:var(--bg);font-size:1.0625rem}
 .t-paper a:hover{color:inherit}
@@ -89,15 +89,15 @@ html.vt-die::view-transition-new(root){z-index:2}
 .t-paper .cap4{display:block;margin:12px 0 0;line-height:1.3}
 .t-paper .cap4 b{font-weight:500}.t-paper .cap4 span{color:var(--soft)}
 /* The dark band, from Looking to the bottom of the page. */
-.t-paper #on-the-wall,.t-paper #on-the-wall~.side,.t-paper .credit{--ink:#f3f2ee;--chalk:#f3f2ee;--night:#0d0d0d;--muted:#8d8b86;--soft:#8d8b86;--panel:#2b2b2b;--line:#2b2b2b;background:#0d0d0d;color:var(--ink)}
+.t-paper #on-the-wall,.t-paper #on-the-wall~.side,.t-paper .credit{--ink:#f3f2ee;--chalk:#f3f2ee;--night:#0d0d0d;--muted:#a3a19b;--soft:#a3a19b;--panel:#2b2b2b;--line:#2b2b2b;background:#0d0d0d;color:var(--ink)}
 .t-paper #on-the-wall{margin-top:clamp(60px,8vw,110px);border-radius:28px 28px 0 0}
 .t-paper #on-the-wall .tag,.t-paper #on-the-wall~.side .tag{color:#c9c7c0}
 .t-paper #on-the-wall~.side:last-of-type{padding-bottom:clamp(60px,8vw,100px)}
 .t-paper .credit{margin:0;padding:24px var(--gutter) 40px;border-top:1px solid #2b2b2b}
-.t-paper .credit p{background:none;padding:0;color:#8d8b86}
+.t-paper .credit p{background:none;padding:0;color:#a3a19b}
 .t-paper .credit a{color:#f3f2ee}
 .t-paper main:not(:has(#story)) + .credit{margin-top:clamp(60px,8vw,110px);border-radius:28px 28px 0 0}
-.t-paper .lookbox{--night:#0d0d0d;--chalk:#f3f2ee;--muted:#8d8b86}
+.t-paper .lookbox{--night:#0d0d0d;--chalk:#f3f2ee;--muted:#a3a19b}
 @media(max-width:700px){
   .t-paper .bigname{display:none}
   .t-paper .masthead .mark,.t-paper .masthead.small .mark{position:static;transform:none;opacity:1;pointer-events:auto}
@@ -107,7 +107,7 @@ html.vt-die::view-transition-new(root){z-index:2}
 }
 
 /* ------- Wall ------- */
-.t-wall{--bg:#fff;--ink:#222222;--chalk:#222222;--night:#fff;--muted:#5c5c5c;--line:#222222;--panel:#fff;--plate:transparent;--pink:#c9321a;--hi:#c9321a;color-scheme:light}
+.t-wall{--bg:#fff;--ink:#222222;--chalk:#222222;--night:#fff;--muted:#4a4a4a;--line:#222222;--panel:#fff;--plate:transparent;--pink:#c9321a;--hi:#c9321a;color-scheme:light}
 .t-wall.hc{--ink:#000;--chalk:#000;--muted:#000;--line:#000}
 .t-wall body{background:#fff}
 .t-wall .masthead{padding:24px var(--gutter) 0;gap:10px 22px}
@@ -140,7 +140,7 @@ html.vt-die::view-transition-new(root){z-index:2}
 .t-wall .cc-a{color:#222222}
 .t-wall .cc-a .cap,.t-wall .hang .cap{color:#222222}
 .t-wall .credit p{background:none}
-.t-wall .lookbox{--night:#fff;--chalk:#222222;--muted:#5c5c5c}
+.t-wall .lookbox{--night:#fff;--chalk:#222222;--muted:#4a4a4a}
 .t-wall .lb-close{background:#222222;color:#fff}
 .t-wall .ink-o{padding:0 .22em;white-space:nowrap}
 svg.ink{position:absolute;overflow:visible;pointer-events:none;z-index:3}
@@ -182,7 +182,7 @@ html:not(.t-wall) svg.ink{display:none}
 .t-paper .facts4 div{border-top:1px solid var(--line);padding:12px 0}
 .t-paper .facts4 dt,.t-paper .meta dt{font:600 11px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
 .t-paper .facts4 dd{margin:0}
-.t-paper .hello{--ink:#f3f2ee;--bg:#0d0d0d;--soft:#8d8b86;background:#0d0d0d;color:#f3f2ee;margin-top:clamp(60px,8vw,110px);border-radius:28px 28px 0 0;padding:clamp(40px,5vw,70px) var(--gutter) 10px}
+.t-paper .hello{--ink:#f3f2ee;--bg:#0d0d0d;--soft:#a3a19b;background:#0d0d0d;color:#f3f2ee;margin-top:clamp(60px,8vw,110px);border-radius:28px 28px 0 0;padding:clamp(40px,5vw,70px) var(--gutter) 10px}
 .t-paper .hello h2{margin-top:0}
 .t-paper .hello p{font:400 clamp(1.4rem,2.4vw,2.1rem)/1.15 var(--serif);max-width:24em}
 .t-paper .hello a[data-mail]{background:#f3f2ee;color:#0d0d0d;vertical-align:middle;margin-left:4px}
@@ -222,7 +222,7 @@ html:not(.t-wall) svg.ink{display:none}
 .t-paper main:has(>.record):has(.detail:not(:has(.lead4))) .detail>.prose{grid-row:3}
 
 /* The fun pages, Listening and Double Bass, go dark like the bottom of the home page. */
-.t-paper body.fun{--bg:#0d0d0d;--ink:#f3f2ee;--chalk:#f3f2ee;--night:#0d0d0d;--muted:#8d8b86;--soft:#8d8b86;--panel:#2b2b2b;--line:#2b2b2b;background:#0d0d0d;color:#f3f2ee}
+.t-paper body.fun{--bg:#0d0d0d;--ink:#f3f2ee;--chalk:#f3f2ee;--night:#0d0d0d;--muted:#a3a19b;--soft:#a3a19b;--panel:#2b2b2b;--line:#2b2b2b;background:#0d0d0d;color:#f3f2ee}
 html.t-paper:has(body.fun){background:#0d0d0d}
 .t-paper body.fun .pillish,.t-paper body.fun .page .btn{background:#f3f2ee;color:#0d0d0d}
 
@@ -254,7 +254,7 @@ html.t-paper:has(body.fun){background:#0d0d0d}
 .t-paper .wall a>img{position:absolute;right:90px;top:50%;width:170px;height:170px;border-radius:14px;object-fit:cover;transform:translateY(-50%) scale(.9) rotate(-3deg);opacity:0;transition:opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none;z-index:2}
 .t-paper .wall img:hover{transform:translateY(-50%) scale(.9) rotate(-3deg)}
 .t-paper .wall a:hover>img,.t-paper .wall a:focus-visible>img{opacity:1;transform:translateY(-50%) scale(1) rotate(-3deg)}
-.t-paper .wall:has(a:hover) a:not(:hover) span{color:#6b6a66}
+.t-paper .wall:has(a:hover) a:not(:hover) span{color:#4f4e4a}
 .calm.t-paper .wall a>img{transition:none}
 
 /* Colophon: a reading column, then each painting on its own line with a small detail. */
@@ -408,7 +408,7 @@ html:not(.t-paper):not(.t-wall) .hero,.t-wall .hero{padding-top:clamp(18px,3vw,3
 .m-dark .tog.mode .i-moon{display:none}
 
 /* Glow, light mode: chalk paper, the glow in pale tints, words on light plates. */
-html:not(.t-paper):not(.t-wall).m-light{--night:#f4f1ea;--bg:#f4f1ea;--chalk:#1c1c1c;--ink:#1c1c1c;--muted:#55525e;--line:#cfcbc2;--panel:#fff;--frame:#e9e5dc;--plate:#f4f1ea;--hi:#9a4a2c;--pink:#9a4a2c;color-scheme:light}
+html:not(.t-paper):not(.t-wall).m-light{--night:#f4f1ea;--bg:#f4f1ea;--chalk:#1c1c1c;--ink:#1c1c1c;--muted:#45424d;--line:#cfcbc2;--panel:#fff;--frame:#e9e5dc;--plate:#f4f1ea;--hi:#9a4a2c;--pink:#9a4a2c;color-scheme:light}
 html:not(.t-paper):not(.t-wall).m-light.hc{--chalk:#000;--ink:#000;--muted:#000;--line:#000;--plate:#fff}
 html:not(.t-paper):not(.t-wall).m-light .grain{opacity:.08;filter:invert(1)}
 html:not(.t-paper):not(.t-wall).m-light .segments i{background:rgba(28,28,28,.18)}
@@ -419,16 +419,16 @@ html:not(.t-paper):not(.t-wall).m-light .tog[aria-pressed=true]{background:#1c1c
 
 /* Paper, dark mode: a charcoal page with pale pills; the band from Looking down turns light. */
 .t-paper.m-dark{--bg:#121212;--ink:#f3f2ee;--chalk:#f3f2ee;--night:#121212;--muted:#a3a19b;--soft:#a3a19b;--line:#2b2b2b;--panel:#2b2b2b;color-scheme:dark}
-.t-paper.m-dark.hc{--muted:#e2e0da;--soft:#e2e0da;--line:#8d8b86}
-.t-paper.m-dark #on-the-wall,.t-paper.m-dark #on-the-wall~.side,.t-paper.m-dark .credit,.t-paper.m-dark .hello{--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#6b6a66;--soft:#6b6a66;--panel:#dedcd6;--line:#d6d4ce;background:#f3f2ee;color:#0d0d0d}
+.t-paper.m-dark.hc{--muted:#e2e0da;--soft:#e2e0da;--line:#a3a19b}
+.t-paper.m-dark #on-the-wall,.t-paper.m-dark #on-the-wall~.side,.t-paper.m-dark .credit,.t-paper.m-dark .hello{--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#4f4e4a;--soft:#4f4e4a;--panel:#dedcd6;--line:#d6d4ce;background:#f3f2ee;color:#0d0d0d}
 .t-paper.m-dark #on-the-wall .tag,.t-paper.m-dark #on-the-wall~.side .tag{color:#0d0d0d}
 @media(hover:hover){.t-paper.m-dark #on-the-wall .shelf>li:hover .tag,.t-paper.m-dark #on-the-wall~.side .shelf>li:hover .tag{background:#0d0d0d;color:#f3f2ee}}
 .t-paper.m-dark .credit{border-top-color:#d6d4ce}
-.t-paper.m-dark .credit p{color:#6b6a66}
+.t-paper.m-dark .credit p{color:#4f4e4a}
 .t-paper.m-dark .credit a{color:#0d0d0d}
 .t-paper.m-dark .hello a[data-mail]{background:#0d0d0d;color:#f3f2ee}
 /* The fun pages flip with the band: light in dark mode. Listening trends keeps its dark charts. */
-.t-paper.m-dark body.fun:not(:has(.wrapped)){--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#6b6a66;--soft:#6b6a66;--panel:#dedcd6;--line:#d6d4ce;background:#f3f2ee;color:#0d0d0d}
+.t-paper.m-dark body.fun:not(:has(.wrapped)){--bg:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--night:#f3f2ee;--muted:#4f4e4a;--soft:#4f4e4a;--panel:#dedcd6;--line:#d6d4ce;background:#f3f2ee;color:#0d0d0d}
 html.t-paper.m-dark:has(body.fun:not(:has(.wrapped))){background:#f3f2ee}
 .t-paper.m-dark body.fun:not(:has(.wrapped)) .pillish,.t-paper.m-dark body.fun:not(:has(.wrapped)) .page .btn{background:#0d0d0d;color:#f3f2ee}
 .t-paper.m-dark .wall:has(a:hover) a:not(:hover) span{color:#a3a19b}
@@ -457,7 +457,7 @@ html.named .bigname{display:none!important}
    Paper: the fun pages flip, so black in light mode and paper-light in dark mode.
    Sketchbook: its original light styling (white, black ink, blue accents) in light mode; gray chalkboard in dark mode. */
 html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped){--plate:transparent}
-.t-paper.m-dark body.fun:has(.wrapped){--bg:#f3f2ee;--night:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--muted:#6b6a66;--soft:#6b6a66;--line:#d6d4ce;--panel:#dedcd6;--plate:transparent;background:#f3f2ee;color:#0d0d0d}
+.t-paper.m-dark body.fun:has(.wrapped){--bg:#f3f2ee;--night:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--muted:#4f4e4a;--soft:#4f4e4a;--line:#d6d4ce;--panel:#dedcd6;--plate:transparent;background:#f3f2ee;color:#0d0d0d}
 html.t-paper.m-dark:has(.wrapped){background:#f3f2ee;color-scheme:light}
 .t-wall body.fun:has(.wrapped){--bg:#fff;--night:#fff;--ink:#000;--chalk:#000;--muted:#444;--soft:#444;--line:#000;--panel:#fff;--frame:#fff;--plate:transparent;--hi:#16246e;--pink:#16246e;background:#fff;color:#000}
 html.t-wall:has(body.fun .wrapped){background:#fff}

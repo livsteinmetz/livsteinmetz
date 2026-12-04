@@ -3,8 +3,9 @@
   const root = document.documentElement;
   let p = {};
   try { p = JSON.parse(localStorage.getItem('display') || '{}'); } catch (e) { /* storage blocked, use system settings */ }
-  // Motion starts on and high contrast starts off for everyone; the switches in the bar change them and are remembered.
-  const still = p.motion === undefined ? false : !p.motion;
+  // Motion starts on unless the visitor's device asks for reduced motion (WCAG 2.3.3); high contrast starts off.
+  // The switches in the bar change either one and are remembered.
+  const still = p.motion === undefined ? matchMedia('(prefers-reduced-motion: reduce)').matches : !p.motion;
   const hc = p.contrast === undefined ? false : p.contrast;
   root.classList.toggle('calm', still);
   root.classList.toggle('hc', hc);
