@@ -40,16 +40,8 @@ jobs:
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
           PREVIEW: '1'
       - run: node scripts/check-art.mjs
-      - run: npm i --no-save playwright@1.64.0 && npx playwright install --with-deps chromium && (node scripts/qa/study.mjs || true) && node scripts/qa/story.mjs && (node scripts/qa/screens.mjs || true) && (node scripts/qa/audit.mjs || true)
+      - run: npm i --no-save playwright@1.64.0 && npx playwright install --with-deps chromium && (node scripts/qa/study.mjs || true) && node scripts/qa/story.mjs && (node scripts/qa/screens.mjs || true)
         continue-on-error: true
-      - name: Publish screenshots to a scratch branch
-        continue-on-error: true
-        run: |
-          cd shots
-          git init -q -b preview-shots
-          git add -A
-          git -c user.name="Olivia Steinmetz" -c user.email="46467923+livsteinmetz@users.noreply.github.com" commit -qm "preview screenshots"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" preview-shots
       - run: rm -f build/.spotify-backup.json
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -62,3 +54,15 @@ jobs:
       - name: Check security headers and rules on the preview
         continue-on-error: true
         run: node scripts/qa/live.mjs https://livsteinmetz--preview-y8pj65y4.web.app && node scripts/qa/live.mjs https://livsteinmetz.com
+      # The full audit runs after the deploy, so the preview goes live without waiting on it.
+      - name: Audit every page in every look
+        continue-on-error: true
+        run: node scripts/qa/audit.mjs
+      - name: Publish screenshots to a scratch branch
+        continue-on-error: true
+        run: |
+          cd shots
+          git init -q -b preview-shots
+          git add -A
+          git -c user.name="Olivia Steinmetz" -c user.email="46467923+livsteinmetz@users.noreply.github.com" commit -qm "preview screenshots"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" preview-shots
