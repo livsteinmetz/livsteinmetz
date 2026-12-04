@@ -50,43 +50,31 @@ const fit = () => {
 };
 const tuck = () => bar?.classList.toggle('small', !big || !big.offsetParent || big.getBoundingClientRect().bottom < bar.offsetHeight);
 
-// The name is big when the page opens, then shrinks into the corner of the bar as you scroll, making way for the work.
-// With motion off it stays put and the small name in the bar takes over once it scrolls away.
-let dockAt = null;
-const measure = () => {
-  dockAt = null;
+// The name opens big across the page, then settles into its spot at the top left of the bar, before any scrolling,
+// and the work moves up to meet it. Once a visit (or right away with motion off) it simply starts in the bar.
+let named = false;
+const land = (animate) => {
+  if (named) return;
+  named = true;
   const span = big?.querySelector('span'), mark = bar?.querySelector('.mark');
-  if (!span || !mark || !big.offsetParent || still()) return;
-  span.style.transform = '';
+  if (!big || !span || !mark || !big.offsetParent || !animate) { root.classList.add('named'); return; }
   const r = span.getBoundingClientRect(), m = mark.getBoundingClientRect(), mc = getComputedStyle(mark);
-  const sticky = getComputedStyle(bar).position === 'sticky';
-  dockAt = {
-    top0: r.top + scrollY, left0: r.left, h0: r.height, barH: bar.getBoundingClientRect().bottom, fs0: parseFloat(getComputedStyle(big).fontSize),
-    tx: m.left + parseFloat(mc.paddingLeft), ty: (sticky ? m.top : m.top + scrollY) + parseFloat(mc.paddingTop),
-    s1: (parseFloat(mc.fontSize) * 1.08) / parseFloat(getComputedStyle(big).fontSize),
-    // A sticky bar sits above the page, so there the small name in the bar takes over once the big one arrives.
-    handoff: sticky,
-  };
-  dockAt.run = Math.max(120, dockAt.top0 - dockAt.ty + 60);
+  const s = (parseFloat(mc.fontSize) * 1.08) / parseFloat(getComputedStyle(big).fontSize);
+  const dx = m.left + parseFloat(mc.paddingLeft) - r.left, dy = m.top + parseFloat(mc.paddingTop) - r.top;
+  const h = big.offsetHeight, ease = 'cubic-bezier(.65,0,.25,1)', ms = 900;
+  span.style.transformOrigin = '0 0';
+  span.animate([{ transform: 'none' }, { transform: `translate(${dx}px,${dy}px) scale(${s})` }], { duration: ms, easing: ease, fill: 'forwards' });
+  big.style.overflow = 'visible';
+  big.animate([{ height: `${h}px`, paddingTop: getComputedStyle(big).paddingTop }, { height: '0px', paddingTop: '0px' }], { duration: ms, easing: ease, fill: 'forwards' })
+    .finished.then(() => { root.classList.add('named'); span.getAnimations().forEach((a) => a.cancel()); big.getAnimations().forEach((a) => a.cancel()); });
 };
-const dock = () => {
-  const on = !!dockAt;
-  root.classList.toggle('docking', on);
-  if (!on) root.classList.remove('handed');
-  if (!on) { big?.querySelector('span')?.style.removeProperty('transform'); big?.classList.remove('docked'); tuck(); return; }
-  const d = dockAt, p = Math.min(1, Math.max(0, scrollY / d.run)), e = p * p * (3 - 2 * p);
-  const top = d.top0 + (d.ty - d.top0) * e, left = d.left0 + (d.tx - d.left0) * e, s = 1 + (d.s1 - 1) * e;
-  big.querySelector('span').style.transform = `translate(${(left - d.left0).toFixed(1)}px,${(top - (d.top0 - scrollY)).toFixed(1)}px) scale(${s.toFixed(4)})`;
-  big.classList.toggle('docked', p >= 1);
-  root.classList.toggle('handed', d.handoff && top + d.h0 * s * 0.6 < d.barH);
-};
-big?.addEventListener('click', () => { if (big.classList.contains('docked')) scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); });
-const settle = () => { fit(); measure(); dock(); };
-let wasStill = still();
-new MutationObserver(() => { if (still() !== wasStill) { wasStill = still(); settle(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
-document.fonts.ready.then(settle);
+const settle = () => { fit(); };
+let seen = false;
+try { seen = sessionStorage.getItem('named') === '1'; sessionStorage.setItem('named', '1'); } catch (e) { /* every visit animates */ }
+document.fonts.ready.then(() => { fit(); if (still() || seen || !big?.offsetParent) land(false); else setTimeout(() => land(true), 450); });
+// Scrolling or tapping before it lands just finishes it.
+addEventListener('scroll', () => { if (!named && scrollY > 4) land(false); }, { passive: true });
 addEventListener('resize', settle);
-addEventListener('scroll', () => requestAnimationFrame(dock), { passive: true });
 
 // The phone menu. Its buttons press the real ones in the bar and copy what they say.
 const menuBtn = document.getElementById('site-menu-btn'), menu = document.getElementById('site-menu');

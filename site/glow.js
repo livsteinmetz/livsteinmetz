@@ -27,8 +27,8 @@ const SETS = [
 ].map((set) => set.map(hex));
 // In light mode the glow starts from chalk paper and stays in pale tints, so words on it still read.
 const LIGHT = [
-  ['#f4f1ea', '#efecf1', '#e8e3f3', '#ddd6f3', '#d0c8f2', '#c2baf0', '#b6c9f3', '#acd6f6', '#c3e7f2', '#dcf2ee'],
-  ['#f4f1ea', '#f4ebe5', '#f3e1d8', '#f1d5c8', '#efc8b7', '#edbba6', '#f0c6b2', '#f3d0bd', '#f6dccc', '#f9e8dd'],
+  ['#f4f1ea', '#e9e4f2', '#dcd3f4', '#cabff4', '#b4a9f2', '#9e95ee', '#93b0f2', '#8fc7f0', '#a8dceb', '#c8ecea'],
+  ['#f4f1ea', '#f4e2da', '#f2cfc0', '#efb9a5', '#eba38b', '#e88f74', '#ec9f83', '#f0b096', '#f4c4ae', '#f8d9c8'],
 ].map((set) => set.map(hex));
 const sets = () => (document.documentElement.classList.contains('m-light') && !document.querySelector('.wrapped') ? LIGHT : SETS);
 let steps = SETS[0].map((c) => c.slice()), target = SETS[0];
@@ -59,7 +59,8 @@ if (cv) {
     queued = false;
     // Other looks have no glow, so it rests until the die brings it back.
     if (root.classList.contains('t-paper') || root.classList.contains('t-wall')) { setTimeout(() => requestAnimationFrame(frame), 600); return; }
-    if (!calm()) t = (now - t0) / 1000; else t0 = now - t * 1000;
+    // A touch quicker than walking pace, so it reads as moving without pulling focus.
+    if (!calm()) t = ((now - t0) / 1000) * 1.6; else t0 = now - (t / 1.6) * 1000;
     const h = root, prog = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * (shapes.length - 1);
     const i0 = Math.min(shapes.length - 1, Math.floor(prog)), i1 = Math.min(shapes.length - 1, i0 + 1), mix = prog - i0;
     aim();
@@ -73,7 +74,8 @@ if (cv) {
     cx.putImageData(img, 0, 0);
     // How much of the middle of the screen is art right now.
     const busy = art.some((el) => { const r = el.getBoundingClientRect(); return r.bottom > innerHeight * 0.3 && r.top < innerHeight * 0.7; });
-    dim += ((busy ? 0.28 : 1) - dim) * (calm() ? 1 : 0.12);
+    const rest = root.classList.contains('m-light') ? 0.5 : 0.28;
+    dim += ((busy ? rest : 1) - dim) * (calm() ? 1 : 0.12);
     cv.style.opacity = dim.toFixed(3);
     // About 20 frames a second is plenty for something this soft, and it stops when the tab is hidden.
     if (!calm() && !document.hidden) setTimeout(() => requestAnimationFrame(frame), 50);

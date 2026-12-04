@@ -446,3 +446,13 @@ html:not(.t-paper):not(.t-wall).m-light:has(.wrapped){--night:#1c1c1c;--bg:#1c1c
 html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .grain{opacity:.14;filter:none}
 html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .segments i{background:rgba(244,241,234,.28)}
 html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .segments b{background:#f4f1ea}
+
+/* The name lands in its spot at the top left of the bar. Until then the spot is saved for it. */
+html.named .bigname{display:none!important}
+@media(min-width:701px){
+  html:not(.named) body:has(.bigname) .masthead .mark{visibility:hidden;opacity:1}
+  html.named .masthead .mark{visibility:visible;opacity:1;pointer-events:auto}
+  .t-paper .masthead .mark,.t-paper .masthead.small .mark{position:static;transform:none;opacity:1;pointer-events:auto;font:700 15px/1 var(--sans);text-transform:uppercase;letter-spacing:-.01em;padding:0 6px 0 2px}
+  html:not(.t-paper):not(.t-wall) body:has(.bigname) .masthead .mark,.t-wall body:has(.bigname) .masthead .mark{transition:none}
+}
+@media(min-width:701px){html.named .masthead .mark{visibility:visible!important;opacity:1!important;pointer-events:auto!important}}
