@@ -10,7 +10,7 @@ const work = read('work'), music = read('music'), myPlaylists = read('my-playlis
 const projects = read('projects');
 // Hand-written notes in the margin. Only the wall look shows them. Values are trusted HTML she wrote.
 const margin = read('margin');
-const mnote = (k) => (margin[k] ? `<aside class="mnote" aria-label="Margin note"><span>${margin[k]}</span></aside>` : '');
+const mnote = (k, to = '') => (margin[k] ? `<aside class="mnote${to ? ' points' : ''}" aria-label="Margin note"${to ? ` data-ink-point="${to}"` : ''}><span>${margin[k]}</span></aside>` : '');
 let sendLists = {}, songLinks = {};
 try { sendLists = read('playlist-tracks'); songLinks = read('links'); } catch { /* none yet */ }
 const feed = read('notes.feed'), seed = read('notes');
@@ -186,7 +186,7 @@ pages['listening/trends.html'] = shell({ path: '/listening/trends', title: 'List
 pages['about.html'] = shell({ path: '/about', title: 'About', description: 'I lead digital product, design, experience, and strategy for the Barnes Foundation and Calder Gardens in Philadelphia.', type: 'profile', ld: [{ '@type': 'ProfilePage', url: `${SITE}/about`, mainEntity: { '@id': `${SITE}/#person` } }], body: `${big('About')}<div class="page about"><div class="prose"><h1><span class="ink-u">About</span></h1>
 <p class="lede4">I lead digital product, design, experience, and strategy for the Barnes Foundation and Calder Gardens in Philadelphia.</p>
 <dl class="facts4"><div><dt>Based in</dt><dd>Philadelphia</dd></div><div><dt>At the Barnes since</dt><dd>2021</dd></div><div><dt>Work</dt><dd>Engineering, UI/UX design, product strategy</dd></div><div><dt>Also</dt><dd>Freelance double bassist</dd></div></dl>
-${mnote('A2')}<p>I joined the Barnes in 2021 as a front-end engineer on a small team, where everyone did <span class="ink-s">a little of everything</span><span class="paren"> (still true!)</span>. Today I work across engineering, UI/UX design, and product strategy, and I start from the people who use what we build: students, members, visitors, and staff. That's how our educational mission becomes products people come back to, and how digital became a source of revenue that funds our mission and access.</p>
+<p>I joined the Barnes in 2021 as a front-end engineer on a small team, where everyone did <span class="ink-s">a little of everything</span><span class="paren"> (still true!)</span>.${margin.A2 ? `<span class="mnote-inline" aria-hidden="true">${margin.A2}</span><br class="wall-br">` : ''} Today I work across engineering, UI/UX design, and product strategy, and I start from the people who use what we build: students, members, visitors, and staff. That's how our educational mission becomes products people come back to, and how digital became a source of revenue that funds our mission and access.</p>
 <p>I freelance as a <span class="ink-o">double bassist</span> in the Philadelphia area, and being a musician is what connects me to the work of cultural organizations.</p>
 </div></div><section class="hello"><div class="prose">${mnote('A4')}<h2><span data-ink-to=".hello [data-mail]">Say hello</span></h2><p>I'm happy to talk with anyone working on museum technology, or anyone who needs a bassist. ${mail('Email me')}.</p></div></section>` });
 // Only paintings that appear somewhere on the site.

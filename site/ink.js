@@ -90,6 +90,22 @@ function arrow(el, i) {
   drawWhenSeen(s);
 }
 
+// A margin note's own arrow, drawn from the note straight to the words it's about.
+function pointer(el, i) {
+  const to = document.querySelector(el.dataset.inkPoint);
+  if (!to || !el.offsetParent) return;
+  const page = document.documentElement, n = within(el, page), t = within(to, page), r = rng(131 + i);
+  const beside = n.x > t.x + t.w;
+  const x0 = beside ? n.x - 8 : n.x + 24, y0 = beside ? n.y + n.h * 0.5 : n.y + n.h + 4;
+  const x1 = beside ? t.x + t.w + 8 : t.x + t.w * 0.6, y1 = beside ? t.y + t.h * 0.45 : t.y - 4;
+  const mx = (x0 + x1) / 2 + (r() - 0.5) * 10, my = Math.min(y0, y1) + Math.abs(y1 - y0) * (beside ? 0.15 : 0.5) - 10;
+  const ang = Math.atan2(y1 - my, x1 - mx), hd = 9;
+  const head = `M${(x1 - hd * Math.cos(ang - 0.5)).toFixed(1)} ${(y1 - hd * Math.sin(ang - 0.5)).toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)} L${(x1 - hd * Math.cos(ang + 0.5)).toFixed(1)} ${(y1 - hd * Math.sin(ang + 0.5)).toFixed(1)}`;
+  const s = svg(document.body, { x: 0, y: 0, w: page.scrollWidth, h: page.scrollHeight }, [[smooth([[x0, y0], [mx, my], [x1, y1]]), INK, 1.8], [head, INK, 1.8]], 'point');
+  // The svg spans the page, so it draws on load rather than waiting to be seen.
+  s.classList.add(still.matches || document.documentElement.classList.contains('calm') ? 'drawn' : 'draw');
+}
+
 // Lines from a project to its posts appear while the project is hovered or focused.
 let links = null;
 function connect(li) {
@@ -122,6 +138,7 @@ function start() {
   document.querySelectorAll('.ink-o').forEach(ring);
   document.querySelectorAll('.ink-s').forEach(squiggle);
   document.querySelectorAll('[data-ink-to]').forEach(arrow);
+  document.querySelectorAll('[data-ink-point]').forEach(pointer);
 }
 export function marks(enable) { on = enable; document.fonts.ready.then(start); }
 addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 200); });
