@@ -30,7 +30,7 @@ const LIGHT = [
   ['#f4f1ea', '#e9e4f2', '#dcd3f4', '#cabff4', '#b4a9f2', '#9e95ee', '#93b0f2', '#8fc7f0', '#a8dceb', '#c8ecea'],
   ['#f4f1ea', '#f4e2da', '#f2cfc0', '#efb9a5', '#eba38b', '#e88f74', '#ec9f83', '#f0b096', '#f4c4ae', '#f8d9c8'],
 ].map((set) => set.map(hex));
-const sets = () => (document.documentElement.classList.contains('m-light') && !document.querySelector('.wrapped') ? LIGHT : SETS);
+const sets = () => (document.documentElement.classList.contains('m-light') ? LIGHT : SETS);
 let steps = SETS[0].map((c) => c.slice()), target = SETS[0];
 
 const ring = (d, t, sp) => Math.max(0, 1 - d * 2.3) * (0.55 + 0.45 * Math.sin(d * 30 - t * sp));

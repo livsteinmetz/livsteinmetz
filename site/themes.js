@@ -104,6 +104,8 @@ const apply = (look, keep) => {
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
   marks(root.classList.contains('t-wall'));
   dispatchEvent(new Event('looks'));
+  // Listening trends draws its charts once in the page's colors, so it redraws by reloading.
+  if (location.pathname.startsWith('/listening/trends') && document.getElementById('deck') && !document.getElementById('deck').hidden) setTimeout(() => { try { sessionStorage.setItem('trends-y', String(scrollY)); } catch (e) { /* starts at the top */ } location.reload(); }, 900);
   requestAnimationFrame(settle);
 };
 marks(root.classList.contains('t-wall'));

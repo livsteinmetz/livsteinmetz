@@ -441,11 +441,6 @@ html.t-paper.m-dark:has(body.fun:not(:has(.wrapped))){background:#f3f2ee}
 .t-wall.m-dark .lb-close{background:#eeece6;color:#2c2e30}
 .t-wall.m-dark .caret-note svg path{stroke:var(--ink)}
 @media(max-width:700px){.t-wall.m-dark .masthead{background:#2c2e30}}
-/* Listening trends draws light charts, so in the glow look it stays dark in light mode too. */
-html:not(.t-paper):not(.t-wall).m-light:has(.wrapped){--night:#1c1c1c;--bg:#1c1c1c;--chalk:#f4f1ea;--ink:#f4f1ea;--muted:#bdbac9;--line:#4a4856;--panel:#252528;--frame:#2a2a2e;--plate:#1c1c1c;--hi:#e8a48a;--pink:#e8a48a;color-scheme:dark}
-html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .grain{opacity:.14;filter:none}
-html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .segments i{background:rgba(244,241,234,.28)}
-html:not(.t-paper):not(.t-wall).m-light:has(.wrapped) .segments b{background:#f4f1ea}
 
 /* The name lands in its spot at the top left of the bar. Until then the spot is saved for it. */
 html.named .bigname{display:none!important}
@@ -456,3 +451,22 @@ html.named .bigname{display:none!important}
   html:not(.t-paper):not(.t-wall) body:has(.bigname) .masthead .mark,.t-wall body:has(.bigname) .masthead .mark{transition:none}
 }
 @media(min-width:701px){html.named .masthead .mark{visibility:visible!important;opacity:1!important;pointer-events:auto!important}}
+
+/* Listening trends in each look and mode.
+   Glow: dark with the glow, or in light mode the same glow on chalk paper with charcoal charts.
+   Paper: the fun pages flip, so black in light mode and paper-light in dark mode.
+   Sketchbook: its original light styling (white, black ink, blue accents) in light mode; gray chalkboard in dark mode. */
+html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped){--plate:transparent}
+.t-paper.m-dark body.fun:has(.wrapped){--bg:#f3f2ee;--night:#f3f2ee;--ink:#0d0d0d;--chalk:#0d0d0d;--muted:#6b6a66;--soft:#6b6a66;--line:#d6d4ce;--panel:#dedcd6;--plate:transparent;background:#f3f2ee;color:#0d0d0d}
+html.t-paper.m-dark:has(.wrapped){background:#f3f2ee;color-scheme:light}
+.t-wall body.fun:has(.wrapped){--bg:#fff;--night:#fff;--ink:#000;--chalk:#000;--muted:#444;--soft:#444;--line:#000;--panel:#fff;--frame:#fff;--plate:transparent;--hi:#16246e;--pink:#16246e;background:#fff;color:#000}
+html.t-wall:has(body.fun .wrapped){background:#fff}
+.t-wall body:has(.wrapped) .tog,.t-wall body:has(.wrapped) .masthead a{color:#000}
+.t-wall body:has(.wrapped) .masthead{background:#fff}
+.t-wall.m-dark body.fun:has(.wrapped){--bg:#2c2e30;--night:#2c2e30;--ink:#eeece6;--chalk:#eeece6;--muted:#bdbbb5;--soft:#bdbbb5;--line:#555;--panel:#3a3c3f;--plate:transparent;--hi:#ff9b8a;--pink:#ff9b8a;background:#2c2e30;color:#eeece6}
+html.t-wall.m-dark:has(body.fun .wrapped){background:#2c2e30}
+.t-wall.m-dark body:has(.wrapped) .tog,.t-wall.m-dark body:has(.wrapped) .masthead a{color:#eeece6}
+.t-wall.m-dark body:has(.wrapped) .masthead{background:#2c2e30}
+html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments i,.t-paper.m-dark body:has(.wrapped) .segments i,.t-wall:not(.m-dark) body:has(.wrapped) .segments i{background:rgba(0,0,0,.15)}
+html:not(.t-paper):not(.t-wall).m-light body:has(.wrapped) .segments b,.t-paper.m-dark body:has(.wrapped) .segments b{background:#1c1c1c}
+.t-wall:not(.m-dark) body:has(.wrapped) .segments b{background:#16246e}

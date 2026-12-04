@@ -14,7 +14,9 @@ const PICKS = JSON.parse(document.getElementById('picks').textContent) || {};
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const INK = '#f4f1ea', RED = '#ff7a6b';
+// Charts take their ink from the page: chalk on a dark page, charcoal on a light one.
+const pageIsLight = (() => { const m = getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g); return m ? (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255 > 0.55 : false; })();
+const INK = pageIsLight ? '#1c1c1c' : '#f4f1ea', RED = pageIsLight ? '#c23b2a' : '#ff7a6b', LINE = pageIsLight ? '#000' : '#fff';
 // The page color under the charts, which changes with the look someone rolled.
 const BG = () => getComputedStyle(document.body).backgroundColor || '#1c1c1c';
 // A thermal ramp, like a heat camera: deep green, red, coral, pink, violet, blue, cyan, pale mint.
@@ -145,7 +147,7 @@ function drawRiver(s, me) {
     bands += `<g class="band" data-n="${esc(s.river[k].name)}"><path fill="url(#rg${k})" d="${curve(top.map((v, i) => [x(i), y(v)]))}L${curve(base.map((v, i) => [x(i), y(v)]).reverse()).slice(1)}Z"/></g>`;
     base = top;
   });
-  const ticks = s.yearsInfo.map(({ y: yr }) => { const i = s.months.indexOf(`${yr}-01`); const at = x(Math.max(0, i)); return `<line x1="${at}" x2="${at}" y1="0" y2="${H}" stroke="#fff" stroke-opacity=".12"/><text x="${at + 6}" y="${H + 26}" font-size="16">${yr}</text>`; }).join('');
+  const ticks = s.yearsInfo.map(({ y: yr }) => { const i = s.months.indexOf(`${yr}-01`); const at = x(Math.max(0, i)); return `<line x1="${at}" x2="${at}" y1="0" y2="${H}" stroke="${LINE}" stroke-opacity=".12"/><text x="${at + 6}" y="${H + 26}" font-size="16">${yr}</text>`; }).join('');
   $('river-plate').innerHTML = `<svg viewBox="0 -56 ${W} ${H + 92}" role="img" aria-label="Top artists by month, ${s.months[0].slice(0, 4)} to ${s.months.at(-1).slice(0, 4)}"><defs>${grads}<filter id="river-glow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="16"/></filter><clipPath id="river-clip"><rect id="river-reveal" x="0" y="-10" width="0" height="${H + 20}"/></clipPath></defs>${ticks}<g clip-path="url(#river-clip)"><g filter="url(#river-glow)" opacity=".6" aria-hidden="true">${bands.replace(/class="band"/g, 'class="halo"')}</g>${bands}</g><line id="river-edge" y1="-10" y2="${H + 8}" stroke="${RED}" stroke-width="2"/><text id="river-label" font-size="18" font-weight="600" fill="#f4f1ea" paint-order="stroke" stroke="${BG()}" stroke-width="5"></text></svg>`;
   const reveal = $('river-reveal'), edge = $('river-edge'), label = $('river-label'), groups = [...$('river-plate').querySelectorAll('.band')];
   const endOf = (yr) => { const i = s.months.lastIndexOf(s.months.filter((m) => m.startsWith(`${yr}-`)).at(-1)); return i / (N - 1); };
@@ -249,7 +251,7 @@ function drawSeasons(s, me) {
   const peak = Math.max(...ys.flatMap((y) => per[y]), 1), x = (m) => L + (m / 11) * (W - L - 20);
   const ridges = ys.map((y, k) => {
     const base = 70 + k * row, from = k === 0 ? firstM : 0, to = k === ys.length - 1 ? lastM : 11, pts = per[y].map((v, m) => [x(m), base - (v / peak) * row * 0.92]).slice(from, to + 1);
-    return `<g class="ridge" data-k="${k}"><line x1="${L}" x2="${W - 20}" y1="${base}" y2="${base}" stroke="#fff" stroke-opacity=".15"/><defs><linearGradient id="sg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THERMAL[(k * 3 + 2) % THERMAL.length]}" stop-opacity=".95"/><stop offset="1" stop-color="${THERMAL[(k * 3 + 5) % THERMAL.length]}" stop-opacity=".15"/></linearGradient></defs><path d="${curve(pts)}L${x(to)},${base}L${x(from)},${base}Z" fill="url(#sg${k})"/><path d="${curve(pts)}" fill="none" stroke="${THERMAL[(k * 3 + 2) % THERMAL.length]}" stroke-width="2.4" filter="url(#sglow)"/><text x="0" y="${base - 6}" font-size="15">${y}</text></g>`;
+    return `<g class="ridge" data-k="${k}"><line x1="${L}" x2="${W - 20}" y1="${base}" y2="${base}" stroke="${LINE}" stroke-opacity=".15"/><defs><linearGradient id="sg${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${THERMAL[(k * 3 + 2) % THERMAL.length]}" stop-opacity=".95"/><stop offset="1" stop-color="${THERMAL[(k * 3 + 5) % THERMAL.length]}" stop-opacity=".15"/></linearGradient></defs><path d="${curve(pts)}L${x(to)},${base}L${x(from)},${base}Z" fill="url(#sg${k})"/><path d="${curve(pts)}" fill="none" stroke="${THERMAL[(k * 3 + 2) % THERMAL.length]}" stroke-width="2.4" filter="url(#sglow)"/><text x="0" y="${base - 6}" font-size="15">${y}</text></g>`;
   }).join('');
   const marks = SHORT.map((m, i) => `<text x="${x(i)}" y="${H - 6}" font-size="13" fill="#bdbac9" text-anchor="middle">${m}</text>`).join('');
   $('rings').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hours of music by month, one line per year"><defs><filter id="sglow" x="-5%" y="-50%" width="110%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${ridges}${marks}<rect id="season-band" y="0" height="${H - 24}" fill="${RED}" fill-opacity=".08"/></svg>`;
@@ -282,7 +284,7 @@ function drawWeather(s, me) {
   const COL = { rain: '#2f7fd1', snow: '#9ab3e6', hot: RED, cold: INK, mild: '#999' };
   const dots = days.map((d) => `<circle class="w-${d.kind}" cx="${(x(d.f) + ((d.i * 7919) % 9) - 4).toFixed(1)}" cy="${y(d.m).toFixed(1)}" r="3.6" fill="${COL[d.kind]}" fill-opacity=".7"/>`).join('');
   const axis = Array.from({ length: (hi - lo) / 10 + 1 }, (_, k) => lo + k * 10).map((f) => `<text x="${x(f)}" y="${H + 22}" font-size="14" text-anchor="middle">${f}°F</text>`).join('');
-  const hours = [1, 2, 4, 6].filter((h) => h * 60 < cap).map((h) => `<line x1="${L}" x2="${W}" y1="${y(h * 60)}" y2="${y(h * 60)}" stroke="#fff" stroke-opacity=".08"/><text x="0" y="${y(h * 60) + 5}" font-size="13" fill="#bdbac9">${h}h</text>`).join('');
+  const hours = [1, 2, 4, 6].filter((h) => h * 60 < cap).map((h) => `<line x1="${L}" x2="${W}" y1="${y(h * 60)}" y2="${y(h * 60)}" stroke="${LINE}" stroke-opacity=".08"/><text x="0" y="${y(h * 60) + 5}" font-size="13" fill="#bdbac9">${h}h</text>`).join('');
   $('weather-plate').innerHTML = `<svg viewBox="0 0 ${W} ${H + 30}" role="img" aria-label="Each day of listening, by that day's high temperature" data-focus="all">${hours}${axis}${dots}</svg>`;
   const by = (k) => days.filter((d) => d.kind === k), mean = (a) => avg(a.map((d) => d.m));
   const all = mean(days), dry = mean(days.filter((d) => d.kind !== 'rain' && d.kind !== 'snow'));
@@ -409,7 +411,7 @@ function drawGlobe(s, me) {
     halo.addColorStop(0, 'rgba(47,122,42,.85)'); halo.addColorStop(0.45, 'rgba(47,122,42,.35)'); halo.addColorStop(1, 'rgba(47,122,42,0)');
     ctx.beginPath(); ctx.arc(c, c, R * 1.28, 0, 2 * Math.PI); ctx.fillStyle = halo; ctx.fill();
     ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.fillStyle = BG(); ctx.fill();
-    ctx.strokeStyle = 'rgba(244,241,234,.14)'; ctx.lineWidth = dpr;
+    ctx.strokeStyle = pageIsLight ? 'rgba(28,28,28,.16)' : 'rgba(244,241,234,.14)'; ctx.lineWidth = dpr;
     for (let lo = -180; lo < 180; lo += 30) { ctx.beginPath(); for (let la = -90; la <= 90; la += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
     for (let la = -60; la <= 60; la += 30) { ctx.beginPath(); for (let lo = -180; lo <= 180; lo += 5) { const [x, y, v] = project(lo, la, l0, p0, R, c, c); if (v) ctx.lineTo(x, y); else ctx.moveTo(x, y); } ctx.stroke(); }
     const dot = 2.6 * dpr * (size / 600 + 0.5);
@@ -613,7 +615,12 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (!location.hash) scrollTo(0, 0);
 const saved = store.get('listening-code');
 const first = saved ? await load(saved) : null;
-if (first) open(first);
+if (first) {
+  open(first);
+  // Back to the same spot after a new look or mode redraws the page.
+  let y = null; try { y = sessionStorage.getItem('trends-y'); sessionStorage.removeItem('trends-y'); } catch { /* top */ }
+  if (y) setTimeout(() => scrollTo(0, +y), 300);
+}
 else {
   $('gate').hidden = false; $('reset').hidden = true;
   $('gate').onsubmit = async (e) => {
