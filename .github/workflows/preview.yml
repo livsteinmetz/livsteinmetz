@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# A newer push replaces a preview that's still building, so only the latest one deploys.
+concurrency:
+  group: preview
+  cancel-in-progress: true
+
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -40,8 +45,6 @@ jobs:
           SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
           PREVIEW: '1'
       - run: node scripts/check-art.mjs
-      - run: npm i --no-save playwright@1.64.0 && npx playwright install --with-deps chromium && (node scripts/qa/study.mjs || true) && node scripts/qa/story.mjs && (node scripts/qa/screens.mjs || true)
-        continue-on-error: true
       - run: rm -f build/.spotify-backup.json
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
@@ -54,10 +57,10 @@ jobs:
       - name: Check security headers and rules on the preview
         continue-on-error: true
         run: node scripts/qa/live.mjs https://livsteinmetz--preview-y8pj65y4.web.app && node scripts/qa/live.mjs https://livsteinmetz.com
-      # The full audit runs after the deploy, so the preview goes live without waiting on it.
-      - name: Audit every page in every look
+      # Screenshots and the full audit run after the deploy, so the preview goes live in about a minute.
+      - name: Screenshots and audit of every page in every look
         continue-on-error: true
-        run: node scripts/qa/audit.mjs
+        run: npm i --no-save playwright@1.64.0 && npx playwright install --with-deps chromium && (node scripts/qa/study.mjs || true) && (node scripts/qa/story.mjs || true) && (node scripts/qa/screens.mjs || true) && node scripts/qa/audit.mjs
       - name: Publish screenshots to a scratch branch
         continue-on-error: true
         run: |
