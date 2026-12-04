@@ -15,9 +15,9 @@ fs.mkdirSync('shots/audit', { recursive: true });
 const out = []; const log = (s) => { out.push(s); console.log(s); };
 log(`pages: ${list.join(' ')}`);
 const b = await chromium.launch();
-for (const theme of ['', 'paper', 'wall']) for (const [vn, vp] of [['d', { width: 1440, height: 900 }], ['m', { width: 390, height: 844 }]]) {
+for (const theme of ['', 'paper', 'wall']) for (const mode of ['light', 'dark']) for (const hc of [false, true]) for (const [vn, vp] of [['d', { width: 1440, height: 900 }], ['m', { width: 390, height: 844 }]]) {
   const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1 });
-  await ctx.addInitScript((t) => { try { if (t) localStorage.setItem('theme', t); else localStorage.removeItem('theme'); } catch (e) {} }, theme);
+  await ctx.addInitScript(([t, m, h]) => { try { if (t) localStorage.setItem('theme', t); else localStorage.removeItem('theme'); localStorage.setItem('mode', m); localStorage.setItem('display', JSON.stringify({ motion: true, contrast: h })); sessionStorage.setItem('named', '1'); } catch (e) {} }, [theme, mode, hc]);
   for (const u of list) {
     const g = await ctx.newPage(); const errs = [];
     g.on('pageerror', (e) => errs.push('js: ' + e.message.slice(0, 160)));
@@ -60,9 +60,10 @@ for (const theme of ['', 'paper', 'wall']) for (const [vn, vp] of [['d', { width
       if (low) r.push(`${low} low-contrast text, e.g. ${lowEx}`);
       return r;
     });
-    const name = `${theme || 'dark'}-${vn}-${(u.replace(/\//g, '_') || '_home').replace(/^_/, '') || 'home'}`;
+    const look = `${theme || 'glow'}-${mode}${hc ? '-hc' : ''}`;
+    const name = `${look}-${vn}-${(u.replace(/\//g, '_') || '_home').replace(/^_/, '') || 'home'}`;
     await g.screenshot({ path: `shots/audit/${name}.jpg`, type: 'jpeg', quality: 60 });
-    await g.screenshot({ path: `shots/audit/${name}-full.jpg`, type: 'jpeg', quality: 45, fullPage: true }).catch(() => {});
+    if (!hc) await g.screenshot({ path: `shots/audit/${name}-full.jpg`, type: 'jpeg', quality: 45, fullPage: true }).catch(() => {});
     // On phones, open the menu once per page and make sure it covers the page.
     if (vn === 'm' && (await g.$('#site-menu-btn')) && (await g.isVisible('#site-menu-btn'))) {
       await g.click('#site-menu-btn').catch((e) => issues.push('menu: ' + e.message.slice(0, 60)));
@@ -71,7 +72,7 @@ for (const theme of ['', 'paper', 'wall']) for (const [vn, vp] of [['d', { width
       if (!ok) issues.push('menu does not cover the page');
       if (u === '/') await g.screenshot({ path: `shots/audit/${name}-menu.jpg`, type: 'jpeg', quality: 60 });
     }
-    log(`${issues.length || errs.length ? 'CHECK' : 'ok   '} ${theme || 'dark'} ${vn} ${u || '/'} ${[...issues, ...[...new Set(errs)]].join(' | ')}`);
+    log(`${issues.length || errs.length ? 'CHECK' : 'ok   '} ${look} ${vn} ${u || '/'} ${[...issues, ...[...new Set(errs)]].join(' | ')}`);
     await g.close();
   }
   await ctx.close();
