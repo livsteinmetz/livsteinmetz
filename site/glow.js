@@ -10,8 +10,8 @@ const showToggles = () => {
   if (mBtn) { mBtn.setAttribute('aria-pressed', String(!calm())); mBtn.textContent = calm() ? 'Motion off' : 'Motion on'; }
   if (cBtn) cBtn.setAttribute('aria-pressed', String(root.classList.contains('hc')));
 };
-mBtn?.addEventListener('click', () => { root.classList.toggle('calm'); save('motion', !calm()); showToggles(); if (!calm()) requestAnimationFrame(frame); });
-cBtn?.addEventListener('click', () => { root.classList.toggle('hc'); save('contrast', root.classList.contains('hc')); showToggles(); });
+mBtn?.addEventListener('click', () => { root.classList.toggle('calm'); window.track?.('motion_toggle', { motion: calm() ? 'off' : 'on' }); save('motion', !calm()); showToggles(); if (!calm()) requestAnimationFrame(frame); });
+cBtn?.addEventListener('click', () => { root.classList.toggle('hc'); window.track?.('contrast_toggle', { contrast: root.classList.contains('hc') ? 'on' : 'off' }); save('contrast', root.classList.contains('hc')); showToggles(); });
 showToggles();
 
 // The glow: a low-resolution heat map, blurred, in stepped bands. Each set runs from the page's charcoal to

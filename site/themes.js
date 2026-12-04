@@ -134,10 +134,11 @@ let busy = false;
 async function roll(from) {
   if (busy) return;
   try { localStorage.setItem('rolled', '1'); } catch (e) { /* fine */ }
-  document.querySelector('.die-tip')?.remove();
   const n = 1 + Math.floor(Math.random() * 6), [look, mode] = FACES[n];
   const same = look === current() && mode === curMode();
   const words = same ? `You rolled a ${n} again.` : `You rolled a ${n}.`;
+  window.track?.('die_roll', { face: n, to_look: look === 'wall' ? 'sketchbook' : look || 'glow', to_mode: mode, again: same, from: from === menuBtn ? 'menu' : 'button', after_tip: !!document.querySelector('.die-tip') });
+  document.querySelector('.die-tip')?.remove();
   const applyRoll = () => {
     root.classList.toggle('m-dark', mode === 'dark'); root.classList.toggle('m-light', mode === 'light');
     try { localStorage.setItem('mode', mode); } catch (e) { /* this visit only */ }
@@ -228,6 +229,7 @@ const setMode = (m) => {
 };
 modeBtn?.addEventListener('click', () => {
   const next = root.classList.contains('m-dark') ? 'light' : 'dark';
+  window.track?.('mode_switch', { to_mode: next });
   if (!still() && document.startViewTransition) document.startViewTransition(() => setMode(next)); else setMode(next);
 });
 // Until someone picks, follow the device as it changes (sunset, a system switch).
@@ -252,6 +254,7 @@ showMode();
     if (!target || !target.offsetParent) return;
     try { sessionStorage.setItem('die-tip', '1'); } catch (e) { /* fine */ }
     const tip = Object.assign(document.createElement('p'), { className: 'die-tip', textContent: phone ? 'There’s a die in here.' : 'Psst. Roll me.' });
+    window.track?.('die_tip_shown');
     tip.setAttribute('role', 'status');
     document.body.append(tip);
     const r = target.getBoundingClientRect();
@@ -279,6 +282,7 @@ showMode();
     dispatchEvent(new Event('resize'));
   };
   btn.addEventListener('click', () => {
+    window.track?.('shuffle_paintings', { set: (at + 1) % sets + 1 });
     if (still() || !shelf.animate) { swap(); return; }
     const out = shelf.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
     out.finished.then(() => {
