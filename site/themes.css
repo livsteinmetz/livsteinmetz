@@ -379,3 +379,4 @@ html:not(.t-paper):not(.t-wall) .hero,.t-wall .hero{padding-top:clamp(18px,3vw,3
   html:not(.t-paper):not(.t-wall) body:has(.bigname) .masthead.small .mark,.t-wall body:has(.bigname) .masthead.small .mark{opacity:1;pointer-events:auto}
 }
 @media(max-width:700px){.bigname{display:none!important}}
+.t-wall body:has(.wrapped) .masthead{background:var(--bg)}

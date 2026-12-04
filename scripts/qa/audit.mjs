@@ -83,9 +83,9 @@ for (const theme of ['', 'paper', 'wall']) for (const [vn, vp] of [['d', { width
   await g.goto(B + '/', { waitUntil: 'networkidle' });
   for (let i = 0; i < 4; i++) {
     const before = await g.evaluate(() => document.documentElement.className);
-    await g.click('#roll'); await g.waitForTimeout(2600);
+    await g.click('#roll'); await g.waitForTimeout(1800); await g.waitForFunction(() => !document.documentElement.classList.contains('vt-die') && !document.querySelector('.die-throw'), null, { timeout: 6000 }).catch(() => {});
     const after = await g.evaluate(() => ({ cls: document.documentElement.className, die: !!document.querySelector('.die-throw'), vt: document.documentElement.classList.contains('vt-die') }));
-    log(`die ${before.match(/t-\w+/)?.[0] || 'dark'} -> ${after.cls.match(/t-\w+/)?.[0] || 'dark'} ${after.die || after.vt ? 'LEFT SOMETHING BEHIND' : 'clean'}`);
+    log(`die ${before.match(/\bt-(paper|wall)\b/)?.[0] || 'dark'} -> ${after.cls.match(/\bt-(paper|wall)\b/)?.[0] || 'dark'} ${after.die || after.vt ? 'LEFT SOMETHING BEHIND' : 'clean'}`);
   }
   if (errs.length) log('die errors: ' + errs.join(' | '));
   await g.screenshot({ path: 'shots/audit/die-after.jpg', type: 'jpeg', quality: 60 });
