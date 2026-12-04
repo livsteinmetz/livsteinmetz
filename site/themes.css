@@ -3,7 +3,7 @@
    The die on every page swaps between them. Content, menu and fonts never change, only the look. */
 
 /* Tags, captions and the big name belong to paper; the dark look keeps its titles on the covers. */
-.tags,.cap4,.bigname{display:none}
+.tags,.cap4{display:none}
 .masthead .bead{display:none}
 
 /* The phone menu, shared by every look: a button in the bar, then one big list over the page. */
@@ -366,3 +366,16 @@ html.t-wall:has(body.fun .wrapped){background:#222222}
   .t-wall .caret-note>span{left:auto;right:-.4em;bottom:auto;top:1.75em;font-size:.62em;transform:rotate(-3deg);transform-origin:100% 0}
   .t-wall .hero{padding-bottom:calc(clamp(20px,3vw,36px) + 1.6em)}
 }
+
+/* The name across the top of the home page, in every look, each in its own type. Phones keep it in the bar. */
+.bigname{display:block;margin:0;padding:clamp(8px,2vw,20px) var(--gutter) 0;white-space:nowrap;line-height:.82}
+.bigname span{display:inline-block}
+html:not(.t-paper):not(.t-wall) .bigname{font:700 1px/.86 var(--sans);font-stretch:75%;text-transform:uppercase;letter-spacing:-.02em;color:var(--chalk)}
+html:not(.t-paper):not(.t-wall) .bigname span{background:var(--plate);padding:.04em .08em 0;border-radius:.06em}
+.t-wall .bigname{font:italic 400 1px/.9 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+html:not(.t-paper):not(.t-wall) .hero,.t-wall .hero{padding-top:clamp(18px,3vw,36px)}
+@media(min-width:701px){
+  html:not(.t-paper):not(.t-wall) body:has(.bigname) .masthead .mark,.t-wall body:has(.bigname) .masthead .mark{opacity:0;transition:opacity .3s;pointer-events:none}
+  html:not(.t-paper):not(.t-wall) body:has(.bigname) .masthead.small .mark,.t-wall body:has(.bigname) .masthead.small .mark{opacity:1;pointer-events:auto}
+}
+@media(max-width:700px){.bigname{display:none!important}}

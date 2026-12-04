@@ -20,6 +20,8 @@ document.querySelectorAll('.masthead nav, .masthead .toggles').forEach((g) => {
 
 // The big name fills the width of the page. Once it scrolls away, a small one shows in the bar.
 const bar = document.querySelector('.masthead'), big = document.querySelector('.bigname');
+// The name runs most of the way across the page, a step short of edge to edge so it isn't too loud.
+const NAME_SCALE = 0.8;
 const sizeFor = (el) => {
   const span = el.querySelector('span'), cs = getComputedStyle(el);
   el.style.fontSize = '100px';
@@ -35,10 +37,10 @@ const nameSize = () => {
     Object.assign(ruler.style, { position: 'absolute', left: '0', right: '0', top: '0', visibility: 'hidden', pointerEvents: 'none', display: 'block', overflow: 'hidden', height: '0' });
     document.body.append(ruler);
   }
-  return ruler.offsetParent ? sizeFor(ruler) : Infinity;
+  return ruler.offsetParent ? sizeFor(ruler) * NAME_SCALE : Infinity;
 };
 const fit = () => {
-  if (big?.offsetParent) big.style.fontSize = `${sizeFor(big)}px`;
+  if (big?.offsetParent) big.style.fontSize = `${sizeFor(big) * NAME_SCALE}px`;
   const words = [...document.querySelectorAll('.bigword')].filter((el) => el.offsetParent);
   const cap = nameSize();
   // Every other big heading reads this too, so nothing on a page outgrows the name.
