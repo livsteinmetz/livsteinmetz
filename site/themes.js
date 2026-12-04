@@ -141,7 +141,14 @@ async function roll(from) {
   const others = LOOKS.filter((l) => l !== current());
   const next = others[Math.floor(Math.random() * others.length)];
   const words = 'A new look. Roll again anytime.';
-  if (still()) { apply(next); toast(words); return; }
+  // With motion off there's no throw, just a soft crossfade to the new look, so the change still reads.
+  if (still()) {
+    const veil = Object.assign(document.createElement('div'), { className: 'die-veil' });
+    veil.style.background = getComputedStyle(document.body).backgroundColor;
+    document.body.append(veil); apply(next);
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {}).then(() => veil.remove());
+    toast(words); return;
+  }
   busy = true;
 
   const r = from.getBoundingClientRect(), size = 72;

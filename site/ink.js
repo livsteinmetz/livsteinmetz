@@ -37,7 +37,7 @@ const within = (el, host) => {
   return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };
 };
 const drawWhenSeen = (s) => {
-  if (still.matches || document.documentElement.classList.contains('calm')) { s.classList.add('drawn'); return; }
+  if (document.documentElement.classList.contains('calm')) { s.classList.add('drawn'); return; }
   new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { s.classList.add('draw'); o.disconnect(); } }), { threshold: 0.6 }).observe(s);
 };
 
@@ -104,7 +104,7 @@ function pointer(el, i) {
   const head = `M${(x1 - hd * Math.cos(ang - 0.5)).toFixed(1)} ${(y1 - hd * Math.sin(ang - 0.5)).toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)} L${(x1 - hd * Math.cos(ang + 0.5)).toFixed(1)} ${(y1 - hd * Math.sin(ang + 0.5)).toFixed(1)}`;
   const s = svg(document.body, { x: 0, y: 0, w: page.scrollWidth, h: page.scrollHeight }, [[smooth([[x0, y0], [mx, my], [x1, y1]]), inkColor(), 1.8], [head, inkColor(), 1.8]], 'point');
   // The svg spans the page, so it draws on load rather than waiting to be seen.
-  s.classList.add(still.matches || document.documentElement.classList.contains('calm') ? 'drawn' : 'draw');
+  s.classList.add(document.documentElement.classList.contains('calm') ? 'drawn' : 'draw');
 }
 
 // Lines from a project to its posts appear while the project is hovered or focused.
@@ -126,7 +126,7 @@ function connect(li) {
   });
   if (!strokes.length) return;
   links = svg(host, box, strokes, 'links');
-  links.classList.add(still.matches ? 'drawn' : 'draw');
+  links.classList.add(document.documentElement.classList.contains('calm') ? 'drawn' : 'draw');
 }
 function unlink() { if (links) { links.remove(); links = null; } }
 
